@@ -7,15 +7,26 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/rider.dart';
 
-/// Rider accounts are provisioned by platform/shop staff (via the Users
-/// collection, userType: 'RIDER') — there is no self-registration screen
-/// in this app, matching how the original app worked. This service only
-/// handles sign-in against an existing account, by email/password or by
-/// Google. Whichever provider proves identity, `_onAuthChanged` is the one
-/// place that decides whether the signed-in Firebase user is actually a
-/// provisioned rider — a Google account with no matching `Users` doc (or
-/// one that isn't `userType: 'RIDER'`) gets signed back out, same as a
-/// non-rider email/password account.
+/// Rider accounts used to be provisioned by platform/shop staff only (via
+/// the Users collection, userType: 'RIDER') - there was no self-
+/// registration screen. That changed: a brand-new Google or email account
+/// now goes through an in-app onboarding flow (phone, location, working
+/// hours, delivery preference, terms agreement) that ends by writing its
+/// own `Users/{uid}` doc with `userType: 'RIDER'` - see
+/// `completeOnboarding`. `firestore.rules` already allowed a signed-in user
+/// to write their own Users doc (`isOwner(userId) || isStaff()`, no field-
+/// level restriction on `userType`), so this isn't a rules change, just the
+/// first legitimate use of a write that was already possible - worth
+/// knowing, since it means self-onboarding has no identity verification or
+/// staff review step, unlike a real gig-delivery platform's KYC/background
+/// check. Whichever provider proves identity (Google or email/password),
+/// `_loadRiderProfile` is still the one place that decides what a signed-in
+/// Firebase user actually is:
+///   - no `Users/{uid}` doc at all -> brand new account, [needsOnboarding]
+///   - doc exists but not `userType: 'RIDER'` -> an existing non-rider
+///     account (customer/admin) trying to sign into the rider app -
+///     rejected and signed back out, not silently converted
+///   - doc exists with `userType: 'RIDER'` -> normal sign-in
 class AuthService extends GetxService {
   static AuthService get to => Get.find<AuthService>();
 
@@ -27,6 +38,10 @@ class AuthService extends GetxService {
   final Rx<User?> firebaseUser = Rx<User?>(null);
   final Rx<Rider?> rider = Rx<Rider?>(null);
   final RxBool isLoading = false.obs;
+
+  /// True once a signed-in Firebase user has no matching `Users/{uid}` doc
+  /// yet - the router sends them to onboarding instead of signing them out.
+  final RxBool needsOnboarding = false.obs;
 
   /// False until the very first auth-state event (and, if signed in, the
   /// rider-profile load it triggers) has been fully handled. The splash
@@ -48,6 +63,7 @@ class AuthService extends GetxService {
   Future<void> _onAuthChanged(User? user) async {
     if (user == null) {
       rider.value = null;
+      needsOnboarding.value = false;
       isReady.value = true;
       return;
     }
@@ -58,18 +74,26 @@ class AuthService extends GetxService {
   Future<void> _loadRiderProfile(String uid) async {
     final snap = await _firestore.collection('Users').doc(uid).get();
     final data = snap.data();
-    if (data == null || data['userType'] != 'RIDER') {
-      // Signed in with Firebase Auth but not a rider account (or no
-      // profile at all) — fail closed rather than showing the rider UI to
-      // whoever this is.
+    if (data == null) {
       rider.value = null;
+      needsOnboarding.value = true;
+      return;
+    }
+    if (data['userType'] != 'RIDER') {
+      // Signed in with Firebase Auth but not a rider account - fail closed
+      // rather than showing the rider UI to whoever this is.
+      rider.value = null;
+      needsOnboarding.value = false;
       await _auth.signOut();
       return;
     }
+    needsOnboarding.value = false;
     rider.value = Rider.fromMap(uid, data);
   }
 
-  /// Returns null on success, or a user-facing error message on failure.
+  /// Returns null on success (including "needs onboarding" - check
+  /// [needsOnboarding] to tell the two apart) or a user-facing error
+  /// message on failure.
   Future<String?> login({required String email, required String password}) async {
     isLoading.value = true;
     try {
@@ -80,7 +104,7 @@ class AuthService extends GetxService {
       final uid = credential.user?.uid;
       if (uid == null) return 'Sign in failed. Please try again.';
       await _loadRiderProfile(uid);
-      if (rider.value == null) {
+      if (rider.value == null && !needsOnboarding.value) {
         return 'This account is not registered as a delivery rider.';
       }
       return null;
@@ -104,6 +128,36 @@ class AuthService extends GetxService {
     }
   }
 
+  /// Creates a brand-new email/password account. Does not touch Firestore -
+  /// the account has no `Users/{uid}` doc yet, so the auth-state listener
+  /// sets [needsOnboarding] and the caller routes to onboarding.
+  Future<String?> registerWithEmail({required String email, required String password}) async {
+    isLoading.value = true;
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      if (credential.user == null) return 'Could not create your account. Please try again.';
+      return null;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'email-already-in-use':
+          return 'An account already exists for this email.';
+        case 'weak-password':
+          return 'Choose a stronger password (at least 6 characters).';
+        case 'invalid-email':
+          return 'Enter a valid email address.';
+        default:
+          return 'Could not create your account (${e.code}).';
+      }
+    } catch (_) {
+      return 'Something went wrong. Please try again.';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   Future<void> _ensureGoogleSignInInitialized() async {
     if (_googleSignInInitialized || kIsWeb) return;
     // Mirrors Multi-Store-Client-App's UserService: GoogleService-Info.plist
@@ -116,9 +170,10 @@ class AuthService extends GetxService {
     _googleSignInInitialized = true;
   }
 
-  /// Returns null on success, or a user-facing error message on failure.
-  /// A cancelled sign-in (user closed the picker) returns null without an
-  /// error - that's not a failure worth surfacing.
+  /// Returns null on success (including "needs onboarding"), or a
+  /// user-facing error message on failure. A cancelled sign-in (user closed
+  /// the picker) returns null without an error - that's not a failure worth
+  /// surfacing.
   Future<String?> loginWithGoogle() async {
     isLoading.value = true;
     try {
@@ -151,7 +206,7 @@ class AuthService extends GetxService {
       final uid = credential.user?.uid;
       if (uid == null) return 'Sign in failed. Please try again.';
       await _loadRiderProfile(uid);
-      if (rider.value == null) {
+      if (rider.value == null && !needsOnboarding.value) {
         return 'This Google account is not registered as a delivery rider.';
       }
       return null;
@@ -171,6 +226,56 @@ class AuthService extends GetxService {
         return 'Sign in was cancelled.';
       default:
         return 'Sign in failed (${e.code}). Please try again.';
+    }
+  }
+
+  /// Finishes onboarding for the currently-signed-in Firebase user: writes
+  /// their `Users/{uid}` profile (making them a rider) with everything
+  /// collected during the flow, then reloads the profile so [rider] and
+  /// [needsOnboarding] update and the router can move on to Home.
+  ///
+  /// Times are plain minutes-since-midnight rather than `TimeOfDay` so this
+  /// service doesn't need a Flutter UI import - the onboarding controller
+  /// converts before calling this.
+  Future<String?> completeOnboarding({
+    required String fullName,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    required String areaLabel,
+    required List<int> workingDays,
+    required int startTimeMinutes,
+    required int endTimeMinutes,
+    required bool anyNearbyDelivery,
+    required List<String> preferredShopIds,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) return 'You are not signed in.';
+    try {
+      await _firestore.collection('Users').doc(user.uid).set({
+        'userType': 'RIDER',
+        'fullname': fullName,
+        'phone': phone,
+        'email': user.email ?? '',
+        'photoUrl': user.photoURL,
+        'onboarding': {
+          'latitude': latitude,
+          'longitude': longitude,
+          'areaLabel': areaLabel,
+          'workingDays': workingDays,
+          'startTimeMinutes': startTimeMinutes,
+          'endTimeMinutes': endTimeMinutes,
+          'anyNearbyDelivery': anyNearbyDelivery,
+          'preferredShopIds': preferredShopIds,
+          'agreedToTermsAt': FieldValue.serverTimestamp(),
+          'selfOnboarded': true,
+        },
+      }, SetOptions(merge: true));
+      await _loadRiderProfile(user.uid);
+      if (rider.value == null) return 'Could not finish setting up your account. Please try again.';
+      return null;
+    } catch (_) {
+      return 'Could not save your details. Please try again.';
     }
   }
 

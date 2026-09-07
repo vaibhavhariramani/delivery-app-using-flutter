@@ -12,12 +12,20 @@ class SplashView extends StatelessWidget {
   Widget build(BuildContext context) {
     final AuthService auth = AuthService.to;
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.primaryOf(context),
       body: Center(
         child: Obx(() {
           if (auth.isReady.value) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              Get.offAllNamed(auth.isLoggedIn ? Routes.home : Routes.login);
+              final String destination;
+              if (auth.isLoggedIn) {
+                destination = Routes.home;
+              } else if (auth.needsOnboarding.value) {
+                destination = Routes.onboarding;
+              } else {
+                destination = Routes.login;
+              }
+              Get.offAllNamed(destination);
             });
           }
           return Column(

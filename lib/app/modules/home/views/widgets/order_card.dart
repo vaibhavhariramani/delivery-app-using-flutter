@@ -67,12 +67,12 @@ class OrderCard extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.place_outlined, size: 15, color: AppColors.textSecondary),
+                  Icon(Icons.place_outlined, size: 15, color: AppColors.textSecondaryOf(context)),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       order.address.isEmpty ? order.customerName : order.address,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -88,16 +88,16 @@ class OrderCard extends StatelessWidget {
                   ),
                   if (distanceKm != null) ...[
                     const SizedBox(width: 10),
-                    const Icon(Icons.directions_outlined, size: 14, color: AppColors.textSecondary),
+                    Icon(Icons.directions_outlined, size: 14, color: AppColors.textSecondaryOf(context)),
                     const SizedBox(width: 2),
                     Text('${distanceKm!.toStringAsFixed(1)} km',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                        style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 12)),
                   ],
                   if (order.placedAt != null) ...[
                     const SizedBox(width: 10),
                     Text(
                       DateFormat.jm().format(order.placedAt!),
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                      style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 12),
                     ),
                   ],
                   const Spacer(),

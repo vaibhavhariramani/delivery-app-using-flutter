@@ -38,7 +38,7 @@ class EarningsView extends GetView<EarningsController> {
                       child: _StatCard(
                         label: 'Deliveries done',
                         value: '${status.completedDeliveries}',
-                        color: AppColors.primary,
+                        color: AppColors.primaryOf(context),
                       ),
                     ),
                   ],
@@ -62,13 +62,13 @@ class EarningsView extends GetView<EarningsController> {
               );
             }
             if (controller.history.isEmpty) {
-              return const SliverToBoxAdapter(
+              return SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.all(32),
+                  padding: const EdgeInsets.all(32),
                   child: Center(
                     child: Text(
                       'Completed deliveries will show up here.',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: AppColors.textSecondaryOf(context)),
                     ),
                   ),
                 ),
@@ -106,7 +106,7 @@ class _StatCard extends StatelessWidget {
           children: [
             Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color)),
             const SizedBox(height: 4),
-            Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            Text(label, style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 12)),
           ],
         ),
       ),

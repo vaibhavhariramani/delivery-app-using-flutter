@@ -35,6 +35,8 @@ class LocalBazaarDeliveryApp extends StatelessWidget {
       title: 'Local Bazaar Delivery',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       initialBinding: RootBinding(),
       initialRoute: Routes.splash,
       getPages: AppPages.pages,

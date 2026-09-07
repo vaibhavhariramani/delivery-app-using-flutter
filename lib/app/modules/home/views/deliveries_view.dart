@@ -32,7 +32,8 @@ class DeliveriesView extends GetView<HomeController> {
                                 order: order,
                                 distanceKm: controller.distanceToShopKm(order.shopId),
                                 onTap: () => Get.toNamed(Routes.orderDetail, arguments: order.id),
-                                trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                                trailing: Icon(Icons.chevron_right,
+                                    color: AppColors.textSecondaryOf(context)),
                               ),
                             ))
                         .toList(),
@@ -80,7 +81,7 @@ class DeliveriesView extends GetView<HomeController> {
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(0, 34),
                               padding: const EdgeInsets.symmetric(horizontal: 14),
-                              backgroundColor: AppColors.primary,
+                              backgroundColor: AppColors.primaryOf(context),
                             ),
                             onPressed: () => Get.toNamed(Routes.orderDetail, arguments: order.id),
                             child: const Text('View'),
@@ -103,7 +104,7 @@ class _OnlineToggleHeader extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.surface,
+      color: AppColors.surfaceOf(context),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,7 +126,7 @@ class _OnlineToggleHeader extends GetView<HomeController> {
                       Text(
                         online ? 'You\'re online' : 'You\'re offline',
                         style: TextStyle(
-                          color: online ? AppColors.success : AppColors.textSecondary,
+                          color: online ? AppColors.success : AppColors.textSecondaryOf(context),
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),
@@ -189,7 +190,7 @@ class _OfflinePrompt extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.power_settings_new_rounded, size: 48, color: AppColors.textSecondary),
+            Icon(Icons.power_settings_new_rounded, size: 48, color: AppColors.textSecondaryOf(context)),
             const SizedBox(height: 12),
             const Text(
               'Go online to see nearby deliveries',
@@ -197,9 +198,9 @@ class _OfflinePrompt extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Turn on the switch above when you\'re ready to start accepting orders.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13),
               textAlign: TextAlign.center,
             ),
           ],
@@ -218,13 +219,13 @@ class _EmptyAvailable extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.inbox_outlined, size: 48, color: AppColors.textSecondary),
+            Icon(Icons.inbox_outlined, size: 48, color: AppColors.textSecondaryOf(context)),
             const SizedBox(height: 12),
             const Text('No deliveries nearby right now', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'We\'ll notify you the moment a new order is ready for pickup.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13),
               textAlign: TextAlign.center,
             ),
           ],

@@ -30,7 +30,7 @@ class LoginController extends GetxController {
       errorText.value = error;
       return;
     }
-    Get.offAllNamed(Routes.home);
+    _routeAfterAuth();
   }
 
   Future<void> submitWithGoogle() async {
@@ -42,8 +42,14 @@ class LoginController extends GetxController {
       errorText.value = error;
       return;
     }
+    _routeAfterAuth();
+  }
+
+  void _routeAfterAuth() {
     if (_auth.isLoggedIn) {
       Get.offAllNamed(Routes.home);
+    } else if (_auth.needsOnboarding.value) {
+      Get.offAllNamed(Routes.onboarding);
     }
   }
 

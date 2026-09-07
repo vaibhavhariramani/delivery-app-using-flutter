@@ -50,6 +50,7 @@ dev_dependencies:
     sdk: flutter
   change_app_package_name:
   flutter_launcher_icons: ^0.13.1
+  flutter_lints: ^5.0.0
 
 # Generates android/ios/web launcher & favicon icons from a single master
 # image (`dart run flutter_launcher_icons`) - replaces the default Flutter
@@ -62,8 +63,8 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: "assets/icons/app_icon_master.png"
-    background_color: "#2A3EB1"
-    theme_color: "#2A3EB1"
+    background_color: "#0F9D6C"
+    theme_color: "#0F9D6C"
 
 # permission_handler_android 14.x requires AGP 9 / Kotlin 2.3, far ahead of
 # this project's Android toolchain; pin to the last version built for AGP 8.

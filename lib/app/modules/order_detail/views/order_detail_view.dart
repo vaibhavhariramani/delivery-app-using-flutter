@@ -122,22 +122,25 @@ class _LocationCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
-              backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-              child: Icon(icon, color: AppColors.primary, size: 20),
+              backgroundColor: AppColors.primaryOf(context).withValues(alpha: 0.1),
+              child: Icon(icon, color: AppColors.primaryOf(context), size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  Text(title,
+                      style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 12)),
                   Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                   if (subtitle.isNotEmpty)
-                    Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    Text(subtitle,
+                        style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13)),
                   if (phone != null && phone!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(phone!, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                      child: Text(phone!,
+                          style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13)),
                     ),
                 ],
               ),
@@ -146,7 +149,7 @@ class _LocationCard extends StatelessWidget {
               IconButton(
                 onPressed: onNavigate,
                 icon: const Icon(Icons.directions_outlined),
-                color: AppColors.primary,
+                color: AppColors.primaryOf(context),
                 tooltip: 'Navigate',
               ),
           ],
@@ -169,12 +172,12 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(color: AppColors.textSecondaryOf(context))),
           Text(
             value,
             style: TextStyle(
               fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
-              color: emphasize ? AppColors.success : AppColors.textPrimary,
+              color: emphasize ? AppColors.success : AppColors.textPrimaryOf(context),
             ),
           ),
         ],

@@ -24,13 +24,13 @@ class ProfileView extends GetView<ProfileController> {
                   children: [
                     CircleAvatar(
                       radius: 28,
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                      backgroundColor: AppColors.primaryOf(context).withValues(alpha: 0.1),
                       backgroundImage:
                           (rider?.photoUrl != null && rider!.photoUrl!.isNotEmpty)
                               ? NetworkImage(rider.photoUrl!)
                               : null,
                       child: (rider?.photoUrl == null || rider!.photoUrl!.isEmpty)
-                          ? const Icon(Icons.person, color: AppColors.primary, size: 28)
+                          ? Icon(Icons.person, color: AppColors.primaryOf(context), size: 28)
                           : null,
                     ),
                     const SizedBox(width: 14),
@@ -41,8 +41,10 @@ class ProfileView extends GetView<ProfileController> {
                           Text(rider?.fullName.isEmpty ?? true ? 'Rider' : rider!.fullName,
                               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                           const SizedBox(height: 2),
-                          Text(rider?.phone ?? '', style: const TextStyle(color: AppColors.textSecondary)),
-                          Text(rider?.email ?? '', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          Text(rider?.phone ?? '',
+                              style: TextStyle(color: AppColors.textSecondaryOf(context))),
+                          Text(rider?.email ?? '',
+                              style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 12)),
                         ],
                       ),
                     ),
@@ -68,9 +70,11 @@ class ProfileView extends GetView<ProfileController> {
                             label: Text(type),
                             selected: selected,
                             onSelected: (_) => controller.updateVehicleType(type),
-                            selectedColor: AppColors.primary.withValues(alpha: 0.15),
+                            selectedColor: AppColors.primaryOf(context).withValues(alpha: 0.15),
                             labelStyle: TextStyle(
-                              color: selected ? AppColors.primary : AppColors.textPrimary,
+                              color: selected
+                                  ? AppColors.primaryOf(context)
+                                  : AppColors.textPrimaryOf(context),
                               fontWeight: FontWeight.w600,
                             ),
                           );

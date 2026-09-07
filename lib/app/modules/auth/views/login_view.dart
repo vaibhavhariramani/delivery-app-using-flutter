@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../theme/app_theme.dart';
+import '../../../routes/app_routes.dart';
 import '../controllers/login_controller.dart';
 
 class LoginView extends GetView<LoginController> {
@@ -25,7 +26,7 @@ class LoginView extends GetView<LoginController> {
                     height: 72,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: AppColors.primaryOf(context),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Icon(Icons.local_shipping_rounded, color: Colors.white, size: 36),
@@ -36,7 +37,10 @@ class LoginView extends GetView<LoginController> {
                   const SizedBox(height: 6),
                   Text(
                     'Sign in with the delivery account your shop or platform set up for you.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(color: AppColors.textSecondaryOf(context)),
                   ),
                   const SizedBox(height: 32),
                   TextField(
@@ -92,8 +96,10 @@ class LoginView extends GetView<LoginController> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text('Or continue with',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: AppColors.textSecondary)),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: AppColors.textSecondaryOf(context))),
                       ),
                       const Expanded(child: Divider()),
                     ],
@@ -104,6 +110,31 @@ class LoginView extends GetView<LoginController> {
                         icon: Image.asset('assets/icons/google.png', width: 20, height: 20),
                         label: const Text('Continue with Google'),
                       )),
+                  const SizedBox(height: 28),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => Get.toNamed(Routes.signup),
+                      child: RichText(
+                        text: TextSpan(
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(color: AppColors.textSecondaryOf(context)),
+                          children: [
+                            const TextSpan(text: "New rider? "),
+                            TextSpan(
+                              text: 'Apply to deliver',
+                              style: TextStyle(
+                                color: AppColors.primaryOf(context),
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
