@@ -1,1 +1,51 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"vaibhav-s-ecommerce-app","appId":"1:135817720188:android:9328ba04d750dbe9a3b4f9","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"vaibhav-s-ecommerce-app","configurations":{"android":"1:135817720188:android:9328ba04d750dbe9a3b4f9","ios":"1:135817720188:ios:40b650ee4504c14da3b4f9"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "vaibhav-s-ecommerce-app",
+          "appId": "1:135817720188:android:9328ba04d750dbe9a3b4f9",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "vaibhav-s-ecommerce-app",
+          "configurations": {
+            "android": "1:135817720188:android:9328ba04d750dbe9a3b4f9",
+            "ios": "1:135817720188:ios:40b650ee4504c14da3b4f9",
+            "web": "1:135817720188:web:24e99ce5150a2ddca3b4f9"
+          }
+        }
+      }
+    }
+  },
+  "hosting": [
+    {
+      "target": "local-bazaar-delivery",
+      "public": "build/web",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin-allow-popups"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
