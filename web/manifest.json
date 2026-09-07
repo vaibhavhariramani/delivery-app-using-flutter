@@ -3,7 +3,7 @@
     "short_name": "LB Delivery",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F6F7FB",
+    "background_color": "#2A3EB1",
     "theme_color": "#2A3EB1",
     "description": "Local Bazaar Delivery — rider app for accepting, picking up, and delivering local orders.",
     "orientation": "portrait-primary",

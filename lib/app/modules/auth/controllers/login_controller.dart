@@ -33,6 +33,20 @@ class LoginController extends GetxController {
     Get.offAllNamed(Routes.home);
   }
 
+  Future<void> submitWithGoogle() async {
+    isLoading.value = true;
+    errorText.value = null;
+    final error = await _auth.loginWithGoogle();
+    isLoading.value = false;
+    if (error != null) {
+      errorText.value = error;
+      return;
+    }
+    if (_auth.isLoggedIn) {
+      Get.offAllNamed(Routes.home);
+    }
+  }
+
   @override
   void onClose() {
     emailController.dispose();

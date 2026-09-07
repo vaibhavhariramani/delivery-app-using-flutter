@@ -43,11 +43,27 @@ dependencies:
   google_fonts:
   geolocator:
   url_launcher:
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   change_app_package_name:
+  flutter_launcher_icons: ^0.13.1
+
+# Generates android/ios/web launcher & favicon icons from a single master
+# image (`dart run flutter_launcher_icons`) - replaces the default Flutter
+# logo placeholder that was still shipping on every platform.
+flutter_launcher_icons:
+  image_path: "assets/icons/app_icon_master.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/icons/app_icon_master.png"
+    background_color: "#2A3EB1"
+    theme_color: "#2A3EB1"
 
 # permission_handler_android 14.x requires AGP 9 / Kotlin 2.3, far ahead of
 # this project's Android toolchain; pin to the last version built for AGP 8.
@@ -68,6 +84,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
      - assets/
+     - assets/icons/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.

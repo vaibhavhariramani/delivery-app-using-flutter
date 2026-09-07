@@ -85,6 +85,25 @@ class LoginView extends GetView<LoginController> {
                               )
                             : const Text('Sign in'),
                       )),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text('Or continue with',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: AppColors.textSecondary)),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Obx(() => OutlinedButton.icon(
+                        onPressed: controller.isLoading.value ? null : controller.submitWithGoogle,
+                        icon: Image.asset('assets/icons/google.png', width: 20, height: 20),
+                        label: const Text('Continue with Google'),
+                      )),
                 ],
               ),
             ),
