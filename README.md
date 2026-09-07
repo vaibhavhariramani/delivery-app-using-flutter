@@ -8,7 +8,7 @@ Part of the [Local Bazaar](https://github.com/vaibhavhariramani/local-bazaar) pl
 
 Every item below is real, working code — not aspirational. (An earlier version of this README claimed FCM alerts and turn-by-turn navigation that didn't exist in code at all; this one only lists what's true today.)
 
-- **Sign in** — email/password against an existing rider account (`Users/{uid}.userType == 'RIDER'`). No self-registration; rider accounts are provisioned by shop/platform staff.
+- **Sign in** — email/password or Google, against an existing rider account (`Users/{uid}.userType == 'RIDER'`). A brand-new account (no `Users` doc yet, from either sign-up or a first-time Google sign-in) goes through in-app onboarding instead of being rejected — see `lib/app/modules/onboarding/`. Staff can still provision a rider account directly the old way, too.
 - **Online/offline toggle** — going online starts sharing location (`Riders/{uid}`, movement-threshold + max-interval throttled, see `lib/services/rider_service.dart`) and surfaces you in the nearby-deliveries feed and push notifications.
 - **Available deliveries feed** — orders that are `ready_for_pickup` and unclaimed, with live distance from your last known location.
 - **Accept a delivery** — calls the `acceptDelivery` Cloud Function, which authoritatively checks you're within the platform's delivery radius (default 50km) before assigning the order to you — this isn't just a client-side check. See `docs/architecture/DELIVERY_RADIUS.md` in the master repo.
