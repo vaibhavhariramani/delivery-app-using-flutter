@@ -51,3 +51,15 @@ credentials.txt
 *.keystore
 *.jks
 key.properties
+
+# Local tool state and secrets (never commit)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+*credentials*.txt
+.env
+.env.*
+!.env.example
+*-firebase-adminsdk-*.json
+service-account*.json
+.firebase/
