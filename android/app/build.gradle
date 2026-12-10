@@ -5,8 +5,17 @@ plugins {
     id "com.google.gms.google-services"
 }
 
+// Release signing: android/key.properties (git-ignored) points at the
+// upload keystore. Without it, release builds fall back to the debug key so
+// `flutter run --release` still works locally - but Play will reject them.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withReader('UTF-8') { reader -> keystoreProperties.load(reader) }
+}
+
 android {
-    namespace "com.vaibhav.deliveryapp"
+    namespace "com.vaibhav.localbazaar.rider"
     compileSdk 36
     ndkVersion "27.0.12077973"
 
@@ -24,8 +33,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.vaibhav.deliveryapp"
+        applicationId "com.vaibhav.localbazaar.rider"
         minSdkVersion 23
         targetSdkVersion 36
         multiDexEnabled true
@@ -33,12 +41,21 @@ android {
         versionName flutter.versionName
     }
 
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig signingConfigs.debug
+            signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
