@@ -137,7 +137,7 @@ flutter build appbundle --release  # Play Store bundle
 flutter build web --release        # static site in build/web
 ```
 
-Release builds currently use the debug signing key; release signing from a git-ignored `key.properties` and the `com.vaibhav.localbazaar.rider` id are in an open pull request.
+Release builds sign with a git-ignored `android/key.properties` (see RELEASE.md). Store ID: `com.vaibhav.multistore.rider` (the Local Bazaar branded build uses `com.vaibhav.localbazaar.rider`).
 
 **Checks.** `flutter analyze` (infos only) and `flutter test` pass, and `flutter build web --release` succeeds on Flutter 3.50.2. Android and iOS builds were not run for this README.
 
@@ -205,7 +205,7 @@ tool/
 - [x] FCM alerts for nearby orders
 - [x] Dark mode
 - [x] Emulator demo, Docker image and CI
-- [ ] Release signing and the `com.vaibhav.localbazaar.rider` id (in review)
+- [x] Release signing and the `com.vaibhav.multistore.rider` id
 - [ ] In-app account deletion (required by Google Play and the App Store)
 - [ ] Order cancellation
 - [ ] Per-shop delivery radius

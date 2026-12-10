@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "com.vaibhav.localbazaar.rider"
+    namespace "com.vaibhav.multistore.rider"
     compileSdk 36
     ndkVersion "27.0.12077973"
 
@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.vaibhav.localbazaar.rider"
+        applicationId "com.vaibhav.multistore.rider"
         minSdkVersion 23
         targetSdkVersion 36
         multiDexEnabled true
