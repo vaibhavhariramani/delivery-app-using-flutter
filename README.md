@@ -127,7 +127,7 @@ flutterfire configure --project=<your-project-id> --platforms=android,ios,web
 flutter run
 ```
 
-That writes `lib/firebase_options.dart`, `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`. They are git-ignored: never commit them. The Firestore rules and Cloud Functions this app calls (`acceptDelivery`, `notifyNearbyRidersOnReadyForPickup`) live in the [admin panel repository](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture); deploy them from there.
+That writes `lib/firebase_options.dart`, `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`. They are git-ignored: never commit them. The Firestore rules and Cloud Functions this app calls (`acceptDelivery`, `notifyNearbyRidersOnReadyForPickup`) live in the [admin panel repository](https://github.com/vaibhavhariramani/multi-store-ecommerce-admin); deploy them from there.
 
 **Release builds.**
 
@@ -215,7 +215,7 @@ tool/
 
 Bug reports, fixes and features are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md), then open a pull request against `main`. The emulator setup above means you can work on the app without access to any real Firebase project.
 
-Related repositories: [local-bazaar](https://github.com/vaibhavhariramani/local-bazaar) (platform docs), [admin panel](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture) (shops, rules, Cloud Functions) and [customer app](https://github.com/vaibhavhariramani/Ecommerce-App-using-Flutter-and-Firebase/tree/getx_Architecture). The `single-store` branch holds a simpler delivery app for one store with its own staff.
+Related repositories: [local-bazaar](https://github.com/vaibhavhariramani/local-bazaar) (platform docs), [admin panel](https://github.com/vaibhavhariramani/multi-store-ecommerce-admin) (shops, rules, Cloud Functions) and [customer app](https://github.com/vaibhavhariramani/multi-store-ecommerce-app). The `single-store` branch holds a simpler delivery app for one store with its own staff.
 
 ## 🔐 Privacy & security
 
