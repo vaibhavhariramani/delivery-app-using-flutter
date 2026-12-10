@@ -1,0 +1,12 @@
+{
+  "name": "local-bazaar-delivery-screenshots",
+  "private": true,
+  "type": "module",
+  "description": "Captures the README screenshots from a demo build running against the seeded Firebase emulator.",
+  "scripts": {
+    "capture": "node capture.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.57.0"
+  }
+}
