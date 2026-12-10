@@ -129,6 +129,8 @@ flutter run
 
 That writes `lib/firebase_options.dart`, `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`. They are git-ignored: never commit them. The Firestore rules and Cloud Functions this app calls (`acceptDelivery`, `notifyNearbyRidersOnReadyForPickup`) live in the [admin panel repository](https://github.com/vaibhavhariramani/multi-store-ecommerce-admin); deploy them from there.
 
+**Ship it under your own brand.** Put your app name, store IDs, colours and icon in a `brand.json` and run `dart run tool/brand/apply_brand.dart --brand <folder> --icons`. Your Firebase config and signing key stay in your own CI secrets. See [BRANDING.md](BRANDING.md), which also covers what can and can't be kept private in a shipped app.
+
 **Release builds.**
 
 ```bash

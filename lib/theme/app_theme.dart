@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../brand/brand_config.dart';
+
 /// Brand + semantic colors.
 ///
 /// Delivery used to run its own deep-indigo palette, deliberately distinct
@@ -22,9 +24,10 @@ import 'package:google_fonts/google_fonts.dart';
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFF0F9D6C);
-  static const Color primaryDark = Color(0xFF34C98E);
-  static const Color accent = Color(0xFFF5A623);
+  // Brand colours come from brand.json via tool/brand/apply_brand.dart.
+  static const Color primary = BrandConfig.primary;
+  static const Color primaryDark = BrandConfig.primaryDark;
+  static const Color accent = BrandConfig.accent;
   static const Color success = Color(0xFF1FAE5E);
   static const Color danger = Color(0xFFE5484D);
   static const Color neutral = Color(0xFF8A8F98);

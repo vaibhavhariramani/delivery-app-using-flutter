@@ -31,6 +31,17 @@ jobs:
         run: cp tool/ci/firebase_options_stub.dart lib/firebase_options.dart
 
       - run: flutter pub get
+
+      # The committed files must match brand/brand.json.
+      - name: Check the default brand is applied
+        run: |
+          dart run tool/brand/apply_brand.dart
+          # Only the files the script writes: `flutter pub get` on newer SDKs
+          # also touches unrelated files such as analysis_options.yaml.
+          git diff --exit-code -- android/app/build.gradle android/app/src/main \
+            ios/Runner.xcodeproj/project.pbxproj ios/Runner/Info.plist \
+            web/index.html web/manifest.json lib/brand pubspec.yaml assets/icons || { echo "::error::Run dart run tool/brand/apply_brand.dart and commit the result."; exit 1; }
+
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build web --release --no-web-resources-cdn --dart-define=USE_FIREBASE_EMULATOR=true

@@ -10,6 +10,7 @@ import 'package:get_storage/get_storage.dart';
 import 'app/bindings/root_binding.dart';
 import 'app/routes/app_pages.dart';
 import 'app/routes/app_routes.dart';
+import 'brand/brand_config.dart';
 import 'firebase_options.dart';
 import 'theme/app_theme.dart';
 
@@ -47,16 +48,16 @@ void main() async {
   }
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   await GetStorage.init();
-  runApp(const LocalBazaarDeliveryApp());
+  runApp(const DeliveryApp());
 }
 
-class LocalBazaarDeliveryApp extends StatelessWidget {
-  const LocalBazaarDeliveryApp({super.key});
+class DeliveryApp extends StatelessWidget {
+  const DeliveryApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'Local Bazaar Delivery',
+      title: BrandConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
