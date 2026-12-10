@@ -11,9 +11,9 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleDisplayName</key>
-	<string>VDS Delivery</string>
+	<string>Ecom Delivery</string>
 	<key>CFBundleName</key>
-	<string>vds_delivery</string>
+	<string>ecom_delivery</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

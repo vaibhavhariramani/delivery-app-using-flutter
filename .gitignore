@@ -63,3 +63,10 @@ CLAUDE.local.md
 *-firebase-adminsdk-*.json
 service-account*.json
 .firebase/
+
+# Firebase config is generated per developer with `flutterfire configure` (never commit)
+lib/firebase_options.dart
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+ios/firebase_app_id_file.json
