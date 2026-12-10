@@ -1,0 +1,70 @@
+name: GitHub Pages
+
+# Publishes the web app to GitHub Pages from main. The app needs a real
+# Firebase project, so this only runs when the FIREBASE_OPTIONS_DART secret is
+# set. Also add <owner>.github.io to Authentication > Settings > Authorized
+# domains in the Firebase console, or sign-in will be refused.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.config.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write Firebase config from secrets
+        id: config
+        env:
+          FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
+        run: |
+          if [ -z "$FIREBASE_OPTIONS_DART" ]; then
+            echo "::notice::FIREBASE_OPTIONS_DART is not set, skipping the Pages deploy."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            printf '%s' "$FIREBASE_OPTIONS_DART" > lib/firebase_options.dart
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.config.outputs.enabled == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      - if: steps.config.outputs.enabled == 'true'
+        run: |
+          flutter pub get
+          flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+          cp build/web/index.html build/web/404.html
+
+      - if: steps.config.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
