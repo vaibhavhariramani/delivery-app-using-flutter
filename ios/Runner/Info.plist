@@ -11,7 +11,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleDisplayName</key>
-	<string>Local Bazaar Delivery</string>
+	<string>Multi-Store Delivery</string>
 	<key>CFBundleName</key>
 	<string>local_bazaar_delivery</string>
 	<key>CFBundlePackageType</key>
@@ -44,6 +44,6 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Local Bazaar Delivery uses your location to show you nearby deliveries and share your position with the shop and customer while you're online.</string>
+	<string>Multi-Store Delivery uses your location to show you nearby deliveries and share your position with the shop and customer while you're online.</string>
 </dict>
 </plist>

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../services/auth_service.dart';
+import '../../../../brand/brand_config.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../routes/app_routes.dart';
 
@@ -34,7 +35,7 @@ class SplashView extends StatelessWidget {
               Icon(Icons.local_shipping_rounded, color: Colors.white, size: 56),
               SizedBox(height: 16),
               Text(
-                'Local Bazaar Delivery',
+                BrandConfig.appName,
                 style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
               ),
               SizedBox(height: 24),
