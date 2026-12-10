@@ -1,57 +1,139 @@
-# Delivery Partner App (multi-store, Flutter + Firebase)
+<div align="center">
 
-A GetX-based Flutter app for the delivery riders of a multi-store marketplace: go online, see nearby deliveries, accept one, navigate to the shop and customer, confirm pickup/delivery, and track earnings.
+<img src="docs/banner.jpg" alt="Local Bazaar rider app" width="100%">
 
-It powers the rider app of [Local Bazaar](https://github.com/vaibhavhariramani/local-bazaar) platform and shares one Firebase project with the Admin panel and Client app. See that repo's `docs/architecture/` for the cross-app data model and order lifecycle this app participates in.
+# Local Bazaar · Delivery Partner App
 
-## Branches
+**Pick up nearby orders, deliver, get paid.**<br>
+The rider app for a multi-store marketplace: go online, accept deliveries near you, navigate to the shop and the customer, and track your earnings.
 
-| Branch | App | For |
-| --- | --- | --- |
-| `main` | Delivery partner app (multi-store, GetX), this README | Marketplaces: riders pick up nearby orders from many shops |
-| `single-store` | Ecom Delivery (single-store) | One store with its own delivery staff. See that branch's README |
+[![Live](https://img.shields.io/badge/live-local--bazaar--delivery-0F9D6C?logo=firebase&logoColor=white)](https://local-bazaar-delivery.web.app) 
+[![License: MIT](https://img.shields.io/badge/license-MIT-F4A261.svg)](LICENSE) 
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-E76F51.svg)](CONTRIBUTING.md)
+<br>
+[![Flutter](https://img.shields.io/badge/Flutter-3.29-02569B?logo=flutter&logoColor=white)](https://flutter.dev) 
+[![Dart](https://img.shields.io/badge/Dart-3-0175C2?logo=dart&logoColor=white)](https://dart.dev) 
+[![Firebase](https://img.shields.io/badge/Firebase-Firestore%20·%20Functions%20·%20FCM-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com) 
+[![GetX](https://img.shields.io/badge/state-GetX-8E7DBE)](https://pub.dev/packages/get) 
+[![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-264653)](#-build-for-android)
 
-## What's actually implemented
+<a href="https://local-bazaar-delivery.web.app"><img src="https://img.shields.io/badge/▶%20Open%20the%20rider%20app-0F9D6C?style=for-the-badge" alt="Open the rider app"></a>
+<a href="https://github.com/vaibhavhariramani/local-bazaar"><img src="https://img.shields.io/badge/Local%20Bazaar%20platform-264653?style=for-the-badge&logo=github&logoColor=white" alt="Local Bazaar platform"></a>
+<a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/Contribute-E76F51?style=for-the-badge&logo=github&logoColor=white" alt="Contribute"></a>
 
-Every item below is real, working code — not aspirational. (An earlier version of this README claimed FCM alerts and turn-by-turn navigation that didn't exist in code at all; this one only lists what's true today.)
+</div>
 
-- **Sign in** — email/password or Google, against an existing rider account (`Users/{uid}.userType == 'RIDER'`). A brand-new account (no `Users` doc yet, from either sign-up or a first-time Google sign-in) goes through in-app onboarding instead of being rejected — see `lib/app/modules/onboarding/`. Staff can still provision a rider account directly the old way, too.
-- **Online/offline toggle** — going online starts sharing location (`Riders/{uid}`, movement-threshold + max-interval throttled, see `lib/services/rider_service.dart`) and surfaces you in the nearby-deliveries feed and push notifications.
-- **Available deliveries feed** — orders that are `ready_for_pickup` and unclaimed, with live distance from your last known location.
-- **Accept a delivery** — calls the `acceptDelivery` Cloud Function, which authoritatively checks you're within the platform's delivery radius (default 50km) before assigning the order to you — this isn't just a client-side check. See `docs/architecture/DELIVERY_RADIUS.md` in the master repo.
-- **Pickup / delivery confirmation** — advances the order through `rider_assigned → picked_up → out_for_delivery → delivered`.
-- **Navigate** — opens the shop's or customer's location in the device's default maps app (Google Maps / Apple Maps) rather than a custom in-app map — more reliable than reimplementing turn-by-turn.
-- **Earnings** — running total and completed-delivery count (`Riders/{uid}.totalEarnings`/`completedDeliveries`, incremented atomically alongside the delivery-confirmation write), plus delivery history.
-- **Real push notifications** — the `notifyNearbyRidersOnReadyForPickup` Cloud Function actually sends FCM to online, in-radius riders when a new order becomes available (foreground messages surface as an in-app banner; background/terminated get a system notification).
-- **Profile** — rider info, vehicle type, log out.
+---
 
-## Not yet built
+A GetX-based Flutter app for the delivery riders of a multi-store marketplace. Riders go online, see orders that are ready for pickup near them, accept one, navigate to the shop and then the customer, confirm each step and watch their earnings grow.
 
-- Cancellation flow (no app can cancel an order yet, in any of the three apps).
-- Per-shop delivery radius override (currently platform-wide only).
-- Multiple simultaneous active deliveries UX (the data model supports it; the UI hasn't been stress-tested for a rider juggling more than one).
+It is the rider app of the [Local Bazaar](https://github.com/vaibhavhariramani/local-bazaar) platform and shares one Firebase project with the [admin panel](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture) and the [customer app](https://github.com/vaibhavhariramani/Ecommerce-App-using-Flutter-and-Firebase/tree/getx_Architecture).
 
-## Architecture
+## ✨ Features
 
-GetX, structured the same way as the Admin panel and Client app:
+Everything below exists in the code today.
+
+| | Feature | What it does |
+| :-: | --- | --- |
+| 🔐 | **Sign in** | Email and password or Google. A first-time account goes through in-app rider onboarding. |
+| 🟢 | **Go online** | Shares your location to `Riders/{uid}`, throttled by distance and time, so you show up for nearby orders. |
+| 📋 | **Nearby deliveries** | Orders that are ready for pickup and unclaimed, with live distance from you. |
+| ✅ | **Accept safely** | The `acceptDelivery` Cloud Function checks on the server that you are inside the delivery radius (50 km by default). |
+| 📦 | **Step-by-step status** | `rider_assigned → picked_up → out_for_delivery → delivered`, visible to the shop and the customer. |
+| 🧭 | **Navigate** | Opens the shop or customer location in Google Maps or Apple Maps. |
+| 💰 | **Earnings** | Running total, completed deliveries and delivery history. |
+| 🔔 | **Push alerts** | FCM messages to online riders in range when a new order is ready. |
+| 👤 | **Profile** | Rider details, vehicle type and sign out. |
+| 🌗 | **Dark mode** | Follows the system theme. |
+
+## 📸 Screenshots
+
+Captured from the live web build at [local-bazaar-delivery.web.app](https://local-bazaar-delivery.web.app) on 2026-12-10.
+
+<div align="center">
+
+| Sign in |
+| :-: |
+| <img src="docs/screenshots/sign-in-mobile.jpg" width="240" alt="Rider sign-in"> |
+
+</div>
+
+The deliveries feed, order detail and earnings screens are not shown yet: capturing them needs a signed-in rider account and orders that are ready for pickup.
+
+## 👥 Who it's for
+
+- **Delivery riders** who pick up orders from local shops on a marketplace.
+- **Marketplace operators** running Local Bazaar together with the admin and customer apps.
+- **Developers** who want a working example of location sharing, Cloud Functions dispatch and FCM in a Flutter rider app.
+
+## 🏗 Architecture
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Shop as Admin panel (shop)
+    participant FS as Cloud Firestore
+    participant FN as Cloud Functions
+    participant App as Rider app (this repo)
+    participant Cust as Customer app
+
+    Cust->>FS: place order (status: placed)
+    Shop->>FS: mark ready_for_pickup
+    FS-->>FN: onDocumentUpdated
+    FN-->>App: FCM to online riders in range
+    App->>FS: share location (Riders/{uid})
+    App->>FN: acceptDelivery(orderId)
+    FN->>FS: radius check, assign rider (rider_assigned)
+    App->>FS: picked_up → out_for_delivery → delivered
+    FS-->>Cust: live order status
+```
 
 ```
 lib/
   app/
-    bindings/        # RootBinding — app-wide service registration
-    modules/         # splash, auth, home (+ deliveries/earnings/profile tabs), order_detail
+    bindings/   RootBinding: app-wide services
+    modules/    splash, auth, onboarding, home (deliveries, earnings,
+                profile tabs), order_detail
     routes/
-  constants/         # order_status.dart, app_constants.dart
-  models/            # Rider, RiderStatus, DeliveryOrder, ShopLocation
-  services/          # AuthService, RiderService, OrdersService — GetxService singletons
-  theme/
+  constants/    order_status.dart, app_constants.dart
+  models/       Rider, DeliveryOrder
+  services/     AuthService, RiderService, OrdersService (GetxService singletons)
+  theme/  utils/
 ```
 
-## Firebase
+## 🧰 Tech stack
 
-The app needs a Firebase project with Authentication (Email/Password and Google),
-Cloud Firestore, Cloud Functions and Cloud Messaging. Local Bazaar's live
-deployment uses its own project; to run your own copy:
+| Layer | Technology |
+|---|---|
+| App | Flutter, Dart 3, GetX, get_storage |
+| Backend | Firebase Authentication, Cloud Firestore, Cloud Functions, Cloud Messaging |
+| Location | `geolocator`, `url_launcher` for the maps hand-off |
+| Hosting | Firebase Hosting (site `local-bazaar-delivery`) |
+
+## ✅ Prerequisites
+
+- Flutter 3.29 with Dart 3 (see compatibility below).
+- Android Studio with an Android SDK (compile SDK 36), or Xcode for iOS.
+- Node.js, the Firebase CLI (`npm install -g firebase-tools`) and the FlutterFire CLI (`dart pub global activate flutterfire_cli`).
+- A Firebase project with the Local Bazaar rules and functions deployed (see below).
+
+## 🎯 Flutter and Dart compatibility
+
+| | Version |
+|---|---|
+| Dart SDK constraint (`pubspec.yaml`) | `>=3.0.6 <4.0.0` |
+| Flutter | 3.29 (3.50 needs a `google_fonts` upgrade, see below) |
+| Android | `minSdkVersion 23`, `compileSdk 36`, `targetSdkVersion 36` |
+
+**Checked on 2026-12-10** (with a placeholder `firebase_options.dart`, because the real one is git-ignored):
+
+- ✅ `flutter build web --release` succeeds with Flutter 3.29.2.
+- ❌ With Flutter 3.50.2 the build fails inside `google_fonts` 4.0.4, the version in `pubspec.lock`. Running `flutter pub upgrade google_fonts` should fix it, but that has not been tested yet.
+- Android and iOS builds were not run for this check.
+
+## 🔥 Firebase setup
+
+The app needs Authentication (Email/Password and Google), Cloud Firestore, Cloud Functions and Cloud Messaging.
 
 ```bash
 npm install -g firebase-tools
@@ -60,29 +142,108 @@ firebase login
 flutterfire configure --project=<your-project-id> --platforms=android,ios,web
 ```
 
-This writes `lib/firebase_options.dart`, `android/app/google-services.json` and
-`ios/Runner/GoogleService-Info.plist`. They are git-ignored on purpose: each
-developer generates their own, and no keys are committed to this repo.
+This writes `lib/firebase_options.dart`, `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`. They are git-ignored on purpose: every developer generates their own, and no keys are committed to this repo. **The app does not compile until you run this step.**
 
-The Firestore security rules and the Cloud Functions this app calls
-(`acceptDelivery`, `notifyNearbyRidersOnReadyForPickup`) live in the
-multi-store admin panel's repo, which is the single source of truth for the
-shared project. Deploy them from there.
+The Firestore rules and the Cloud Functions this app calls (`acceptDelivery`, `notifyNearbyRidersOnReadyForPickup`) live in the [admin panel repository](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture), which is the single source of truth for the shared project. Deploy them from there.
 
-## Running locally
+## ⚙️ Environment configuration
+
+There is no `.env` file and no `--dart-define` setting. Configuration lives in:
+
+| File | What it holds | Commit it? |
+|---|---|---|
+| `lib/firebase_options.dart` | Firebase client config | No, generate it |
+| `android/app/google-services.json` | Firebase Android config | No, generate it |
+| `ios/Runner/GoogleService-Info.plist` | Firebase iOS config | No, generate it |
+| `.firebaserc` | Firebase project and Hosting target | Yes |
+| `lib/constants/app_constants.dart` | App-wide constants | Yes |
+
+## 💻 Run locally
 
 ```bash
+git clone https://github.com/vaibhavhariramani/delivery-app-using-flutter.git
+cd delivery-app-using-flutter
+flutterfire configure --project=<your-project-id>
 flutter pub get
 flutter run
 ```
 
-Requires a `Users/{uid}` document with `userType: 'RIDER'` to sign in as — there's no in-app way to create one (by design; see "Sign in" above).
+Run the tests:
 
-## Contributing
+```bash
+flutter test
+```
+
+## 🤖 Build for Android
+
+```bash
+flutter build apk --release
+flutter build appbundle --release
+```
+
+The Android package is currently `com.vaibhav.deliveryapp`. The move to `com.vaibhav.localbazaar.rider` with release signing from a git-ignored `key.properties` is in an open pull request. Until it is merged, release builds use the debug key and must not be uploaded to Google Play.
+
+The app asks for location permission at runtime through `geolocator` when a rider goes online.
+
+## 🌐 Run on the web
+
+```bash
+flutter build web --release
+firebase deploy --only hosting:local-bazaar-delivery
+```
+
+The web build is mainly for testing and for dispatchers on a desktop. Location only updates while the browser tab is in the foreground, because browsers have no background location.
+
+## 🎨 Branding
+
+- **Name:** `name`/`description` in `pubspec.yaml`, the app title in `lib/main.dart`, `web/index.html`, `web/manifest.json`, `android:label` in `AndroidManifest.xml` and `ios/Runner/Info.plist`.
+- **Colours:** `lib/theme/app_theme.dart` (brand green `#0F9D6C`).
+- **Icon:** replace `assets/icons/app_icon_master.png`, then run `dart run flutter_launcher_icons` (also generates the web icons).
+- **Package name:** `dart run change_app_package_name:main com.your.app`.
+
+## 🤝 Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License
+## 🗺️ Roadmap
 
-[MIT](LICENSE) © 2026 Vaibhav Hariramani. You can use, change and ship this
-code, including commercially; keep the copyright and license notice in your copy.
+- [x] Self-service rider onboarding
+- [x] Server-checked delivery radius
+- [x] FCM alerts for nearby orders
+- [ ] Release signing and the `com.vaibhav.localbazaar.rider` id (in review)
+- [ ] In-app account deletion
+- [ ] Order cancellation
+- [ ] Per-shop delivery radius
+- [ ] CI workflow
+
+## ⚠️ Known limitations
+
+- No order cancellation flow in any of the three Local Bazaar apps.
+- The delivery radius is platform-wide; there is no per-shop override.
+- Juggling several active deliveries at once is supported by the data model but has not been tested in the UI.
+- No in-app account deletion yet, which Google Play and the App Store require.
+- There is no CI workflow in this repository.
+
+## 🔗 Related projects
+
+- [local-bazaar](https://github.com/vaibhavhariramani/local-bazaar): platform overview, order lifecycle and delivery-radius docs.
+- [VDS-Admin-Panel-Ecommerce-App](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture) (`getx-architecture`): merchant admin panel, Firestore rules and Cloud Functions.
+- [Ecommerce-App-using-Flutter-and-Firebase](https://github.com/vaibhavhariramani/Ecommerce-App-using-Flutter-and-Firebase/tree/getx_Architecture) (`getx_Architecture`): customer app.
+
+### Branches
+
+| Branch | App |
+|---|---|
+| `main` | Multi-store delivery partner app (this README). |
+| `single-store` | Delivery app for one store with its own delivery staff. See that branch's README. |
+
+## 📄 Licence and security
+
+- **Licence:** [MIT](LICENSE) © 2026 Vaibhav Hariramani. You can use, change and ship this code, including commercially, as long as you keep the copyright and licence notice.
+- **Security:** please do not open public issues for vulnerabilities. Contact the maintainer privately through [LinkedIn](https://www.linkedin.com/in/vaibhav-hariramani/).
+
+---
+
+<div align="center">
+  Made with ❤️ in 🇮🇳 by <a href="https://github.com/vaibhavhariramani">Vaibhav Hariramani</a>
+</div>
