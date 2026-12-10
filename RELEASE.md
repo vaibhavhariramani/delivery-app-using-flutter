@@ -5,8 +5,10 @@ It is permanent once the first build is uploaded to Play or App Store Connect.
 
 ## 1. One-time: register the ID with Firebase
 
-The Firebase config files in this repo still belong to the app's old ID, so
-Firebase calls (and, on Android, Google sign-in) fail until this is done.
+The Firebase config files are not in git (they are git-ignored), so every
+machine that builds the app has to generate them. The app does not compile
+without `lib/firebase_options.dart`, and the Android build fails without a
+`google-services.json` that lists this package.
 
 ```bash
 dart pub global activate flutterfire_cli
@@ -14,9 +16,9 @@ flutterfire configure --project=vaibhav-s-ecommerce-app \
   --android-package-name=com.vaibhav.localbazaar.rider --ios-bundle-id=com.vaibhav.localbazaar.rider
 ```
 
-This registers the new Android and iOS apps in Firebase and rewrites
-`lib/firebase_options.dart`, `android/app/google-services.json` and
-`ios/Runner/GoogleService-Info.plist`.
+The first run registers the new Android and iOS apps in Firebase. Every run
+writes `lib/firebase_options.dart`, `android/app/google-services.json` and
+`ios/Runner/GoogleService-Info.plist`. Do not commit them.
 
 After the upload key exists (step 2), add its SHA-1 and SHA-256 to the
 Android app in Firebase console > Project settings, and later the Play App
