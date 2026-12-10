@@ -36,7 +36,7 @@ dependencies:
   cloud_firestore:
   cloud_functions:
   firebase_messaging:
-  cached_network_image:
+  cached_network_image: 4.1.1
   path_provider:
   intl:
   permission_handler:
