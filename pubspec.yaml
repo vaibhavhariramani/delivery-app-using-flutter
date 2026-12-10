@@ -38,7 +38,7 @@ dependencies:
   firebase_messaging:
   cached_network_image:
   path_provider:
-  intl:
+  intl: 0.20.3
   permission_handler:
   google_fonts: ^6.3.2
   geolocator:
