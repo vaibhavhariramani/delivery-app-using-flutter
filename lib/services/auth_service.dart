@@ -27,6 +27,43 @@ import '../models/rider.dart';
 ///     account (customer/admin) trying to sign into the rider app -
 ///     rejected and signed back out, not silently converted
 ///   - doc exists with `userType: 'RIDER'` -> normal sign-in
+/// User-facing message for a failed email/password sign-in, by Firebase
+/// Auth error code.
+String signInErrorMessage(String code) {
+  switch (code) {
+    case 'user-not-found':
+    case 'invalid-credential':
+    case 'wrong-password':
+      return 'Incorrect email or password.';
+    case 'invalid-email':
+      return 'Enter a valid email address.';
+    case 'user-disabled':
+      return 'This account has been disabled.';
+    case 'too-many-requests':
+      return 'Too many attempts. Wait a few minutes and try again.';
+    case 'network-request-failed':
+      return 'No internet connection. Check your network and try again.';
+    default:
+      return 'Sign in failed ($code). Please try again.';
+  }
+}
+
+/// User-facing message for a failed email/password sign-up.
+String signUpErrorMessage(String code) {
+  switch (code) {
+    case 'email-already-in-use':
+      return 'An account already exists for this email.';
+    case 'weak-password':
+      return 'Choose a stronger password (at least 6 characters).';
+    case 'invalid-email':
+      return 'Enter a valid email address.';
+    case 'network-request-failed':
+      return 'No internet connection. Check your network and try again.';
+    default:
+      return 'Could not create your account ($code).';
+  }
+}
+
 class AuthService extends GetxService {
   static AuthService get to => Get.find<AuthService>();
 
@@ -109,18 +146,7 @@ class AuthService extends GetxService {
       }
       return null;
     } on FirebaseAuthException catch (e) {
-      switch (e.code) {
-        case 'user-not-found':
-        case 'invalid-credential':
-        case 'wrong-password':
-          return 'Incorrect email or password.';
-        case 'invalid-email':
-          return 'Enter a valid email address.';
-        case 'user-disabled':
-          return 'This account has been disabled.';
-        default:
-          return 'Sign in failed (${e.code}). Please try again.';
-      }
+      return signInErrorMessage(e.code);
     } catch (_) {
       return 'Something went wrong. Please try again.';
     } finally {
@@ -141,16 +167,7 @@ class AuthService extends GetxService {
       if (credential.user == null) return 'Could not create your account. Please try again.';
       return null;
     } on FirebaseAuthException catch (e) {
-      switch (e.code) {
-        case 'email-already-in-use':
-          return 'An account already exists for this email.';
-        case 'weak-password':
-          return 'Choose a stronger password (at least 6 characters).';
-        case 'invalid-email':
-          return 'Enter a valid email address.';
-        default:
-          return 'Could not create your account (${e.code}).';
-      }
+      return signUpErrorMessage(e.code);
     } catch (_) {
       return 'Something went wrong. Please try again.';
     } finally {

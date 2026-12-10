@@ -51,6 +51,7 @@ dev_dependencies:
   change_app_package_name:
   flutter_launcher_icons: ^0.13.1
   flutter_lints: ^5.0.0
+  fake_cloud_firestore: ^3.1.0
 
 # Generates android/ios/web launcher & favicon icons from a single master
 # image (`dart run flutter_launcher_icons`) - replaces the default Flutter
