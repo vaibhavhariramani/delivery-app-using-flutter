@@ -1,4 +1,4 @@
-package com.vaibhav.localbazaar.rider
+package com.vaibhav.multistore.rider
 
 import io.flutter.embedding.android.FlutterActivity
 

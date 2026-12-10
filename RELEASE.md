@@ -1,6 +1,6 @@
 # Releasing the Local Bazaar delivery (rider) app
 
-Store ID (Android `applicationId` and iOS bundle id): **`com.vaibhav.localbazaar.rider`**.
+Store ID (Android `applicationId` and iOS bundle id): **`com.vaibhav.multistore.rider`**.
 It is permanent once the first build is uploaded to Play or App Store Connect.
 
 ## 1. One-time: register the ID with Firebase
@@ -13,7 +13,7 @@ without `lib/firebase_options.dart`, and the Android build fails without a
 ```bash
 dart pub global activate flutterfire_cli
 flutterfire configure --project=vaibhav-s-ecommerce-app \
-  --android-package-name=com.vaibhav.localbazaar.rider --ios-bundle-id=com.vaibhav.localbazaar.rider
+  --android-package-name=com.vaibhav.multistore.rider --ios-bundle-id=com.vaibhav.multistore.rider
 ```
 
 The first run registers the new Android and iOS apps in Firebase. Every run
@@ -30,7 +30,7 @@ No release keystore exists yet. Create one and keep it **out of git**
 (`*.jks` and `key.properties` are already ignored):
 
 ```bash
-keytool -genkey -v -keystore ~/keys/com.vaibhav.localbazaar.rider-upload.jks \
+keytool -genkey -v -keystore ~/keys/com.vaibhav.multistore.rider-upload.jks \
   -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 ```
 
@@ -40,7 +40,7 @@ Then create `android/key.properties`:
 storePassword=...
 keyPassword=...
 keyAlias=upload
-storeFile=C:/Users/<you>/keys/com.vaibhav.localbazaar.rider-upload.jks
+storeFile=C:/Users/<you>/keys/com.vaibhav.multistore.rider-upload.jks
 ```
 
 Without this file, release builds are signed with the debug key and Play
