@@ -1,8 +1,15 @@
-# Local Bazaar Delivery
+# Delivery Partner App (multi-store, Flutter + Firebase)
 
-A GetX-based Flutter app for Local Bazaar delivery riders: go online, see nearby deliveries, accept one, navigate to the shop and customer, confirm pickup/delivery, and track earnings.
+A GetX-based Flutter app for the delivery riders of a multi-store marketplace: go online, see nearby deliveries, accept one, navigate to the shop and customer, confirm pickup/delivery, and track earnings.
 
-Part of the [Local Bazaar](https://github.com/vaibhavhariramani/local-bazaar) platform — shares one Firebase project with the Admin panel and Client app. See that repo's `docs/architecture/` for the cross-app data model and order lifecycle this app participates in.
+It powers the rider app of [Local Bazaar](https://github.com/vaibhavhariramani/local-bazaar) platform and shares one Firebase project with the Admin panel and Client app. See that repo's `docs/architecture/` for the cross-app data model and order lifecycle this app participates in.
+
+## Branches
+
+| Branch | App | For |
+| --- | --- | --- |
+| `main` | Delivery partner app (multi-store, GetX), this README | Marketplaces: riders pick up nearby orders from many shops |
+| `single-store` | Ecom Delivery (single-store) | One store with its own delivery staff. See that branch's README |
 
 ## What's actually implemented
 
@@ -42,7 +49,25 @@ lib/
 
 ## Firebase
 
-Targets the shared Local Bazaar project (`vaibhav-s-ecommerce-app`) — see `docs/firebase/` in the master repo for setup. Firestore security rules live in the Admin panel's repo (`firestore.rules`), since that's the single source of truth for the shared project's access control.
+The app needs a Firebase project with Authentication (Email/Password and Google),
+Cloud Firestore, Cloud Functions and Cloud Messaging. Local Bazaar's live
+deployment uses its own project; to run your own copy:
+
+```bash
+npm install -g firebase-tools
+dart pub global activate flutterfire_cli
+firebase login
+flutterfire configure --project=<your-project-id> --platforms=android,ios,web
+```
+
+This writes `lib/firebase_options.dart`, `android/app/google-services.json` and
+`ios/Runner/GoogleService-Info.plist`. They are git-ignored on purpose: each
+developer generates their own, and no keys are committed to this repo.
+
+The Firestore security rules and the Cloud Functions this app calls
+(`acceptDelivery`, `notifyNearbyRidersOnReadyForPickup`) live in the
+multi-store admin panel's repo, which is the single source of truth for the
+shared project. Deploy them from there.
 
 ## Running locally
 
@@ -52,3 +77,12 @@ flutter run
 ```
 
 Requires a `Users/{uid}` document with `userType: 'RIDER'` to sign in as — there's no in-app way to create one (by design; see "Sign in" above).
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Vaibhav Hariramani. You can use, change and ship this
+code, including commercially; keep the copyright and license notice in your copy.
