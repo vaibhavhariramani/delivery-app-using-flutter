@@ -31,7 +31,7 @@ RUN cp tool/ci/firebase_options_stub.dart lib/firebase_options.dart \
 
 # ---- 2. Emulators + seed + the built app ------------------------------------
 # The Firestore emulator needs Java 21; the Firebase CLI needs Node.js.
-FROM node:22-trixie-slim AS node
+FROM node:25-trixie-slim AS node
 FROM eclipse-temurin:21-jre-noble
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
