@@ -1,0 +1,12 @@
+{
+  "name": "local-bazaar-delivery-seed",
+  "private": true,
+  "type": "module",
+  "description": "Seeds the Firebase Emulator Suite with a demo rider, shops and orders. Never touches a real project.",
+  "scripts": {
+    "seed": "node seed_emulator.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

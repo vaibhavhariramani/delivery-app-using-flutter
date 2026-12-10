@@ -64,3 +64,12 @@ CLAUDE.local.md
 !.env.example
 *-firebase-adminsdk-*.json
 service-account*.json
+
+# Node tooling under tool/
+node_modules/
+
+# Firebase client config: generate with `flutterfire configure`, never commit
+lib/firebase_options.dart
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
