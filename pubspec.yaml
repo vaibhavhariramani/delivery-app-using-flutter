@@ -37,7 +37,7 @@ dependencies:
   cloud_functions:
   firebase_messaging:
   cached_network_image:
-  path_provider:
+  path_provider: 2.1.6
   intl:
   permission_handler:
   google_fonts: ^6.3.2
