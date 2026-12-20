@@ -353,6 +353,16 @@ class _HomeState extends State<Home> {
             },
           ),
           ListTile(
+            title: Text('Delete account',
+                style: GoogleFonts.poppins(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16)),
+            leading: Icon(Icons.delete_forever, color: Colors.red),
+            trailing: Icon(Icons.navigate_next, color: Colors.black),
+            onTap: () => _deleteAccount(context),
+          ),
+          ListTile(
             title: Text('Terms of Use',
                 style: GoogleFonts.poppins(
                     color: Colors.black,
@@ -373,3 +383,54 @@ class _HomeState extends State<Home> {
     );
   }
 }
+
+/// Permanently deletes the signed-in account and its stored data
+/// (App Store Review Guideline 5.1.1(v)).
+Future<void> _deleteAccount(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Delete your account?'),
+      content: const Text(
+          'This permanently deletes your account, profile and cart. This cannot be undone.'),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel')),
+        TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red))),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null) return;
+  try {
+    final userDoc =
+        FirebaseFirestore.instance.collection('Users').doc(user.uid);
+    final cart = await userDoc.collection('Cart').get();
+    for (final doc in cart.docs) {
+      await doc.reference.delete();
+    }
+    await userDoc.delete();
+    await user.delete();
+    await FirebaseAuth.instance.signOut();
+    navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (BuildContext context) => LogIN()),
+        (route) => false);
+    messenger.showSnackBar(
+        const SnackBar(content: Text('Your account has been deleted.')));
+  } on FirebaseAuthException catch (e) {
+    messenger.showSnackBar(SnackBar(
+        content: Text(e.code == 'requires-recent-login'
+            ? 'For your security, please sign out, sign in again and then delete your account.'
+            : 'Could not delete your account. Please try again.')));
+  } catch (_) {
+    messenger.showSnackBar(const SnackBar(
+        content: Text('Could not delete your account. Please try again.')));
+  }
+}
+
