@@ -27,4 +27,4 @@ credited in the release notes.
   repository secrets.
 - Access control lives in the Firestore security rules and Cloud Functions of
   the shared Local Bazaar backend, which are maintained in the
-  [admin panel repository](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture).
+  [admin panel repository](https://github.com/vaibhavhariramani/multi-store-ecommerce-admin).

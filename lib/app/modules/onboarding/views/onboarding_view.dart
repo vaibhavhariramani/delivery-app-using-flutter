@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../brand/brand_config.dart';
 import '../../../../theme/app_theme.dart';
 import '../controllers/onboarding_controller.dart';
 
@@ -558,7 +559,7 @@ class _TermsStep extends StatelessWidget {
               const SizedBox(height: 8),
               _termsParagraph(
                 context,
-                "You'll deliver as an independent contractor, not an employee of Local Bazaar or "
+                "You'll deliver as an independent contractor, not an employee of ${BrandConfig.operatorName} or "
                 "the stores you pick up from. You choose which deliveries to accept and when you're "
                 "available - the working hours you set here are a preference for matching, not a "
                 'fixed shift.',

@@ -9,8 +9,22 @@ import 'auth_service.dart';
 class OrdersService extends GetxService {
   static OrdersService get to => Get.find<OrdersService>();
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseFunctions _functions = FirebaseFunctions.instance;
+  /// Defaults to the live Firebase SDKs and the signed-in rider; tests pass
+  /// a fake Firestore and a fixed rider uid instead.
+  OrdersService({
+    FirebaseFirestore? firestore,
+    FirebaseFunctions? functions,
+    String? Function()? currentRiderUid,
+  })  : _firestoreOverride = firestore,
+        _functionsOverride = functions,
+        _currentRiderUid = currentRiderUid ?? (() => AuthService.to.rider.value?.uid);
+
+  final FirebaseFirestore? _firestoreOverride;
+  final FirebaseFunctions? _functionsOverride;
+  final String? Function() _currentRiderUid;
+
+  late final FirebaseFirestore _firestore = _firestoreOverride ?? FirebaseFirestore.instance;
+  late final FirebaseFunctions _functions = _functionsOverride ?? FirebaseFunctions.instance;
 
   /// Orders ready for a rider to claim — not yet assigned to anyone.
   /// Client-side this is a plain, unfiltered feed (capped at 50); the
@@ -35,7 +49,7 @@ class OrdersService extends GetxService {
 
   /// This rider's in-progress deliveries.
   Stream<List<DeliveryOrder>> myActiveOrders() {
-    final uid = AuthService.to.rider.value?.uid;
+    final uid = _currentRiderUid();
     if (uid == null) return Stream.value(const []);
     return _firestore
         .collection('OnlineOrders')
@@ -51,7 +65,7 @@ class OrdersService extends GetxService {
 
   /// This rider's completed deliveries, most recent first.
   Stream<List<DeliveryOrder>> myHistory({int limit = 50}) {
-    final uid = AuthService.to.rider.value?.uid;
+    final uid = _currentRiderUid();
     if (uid == null) return Stream.value(const []);
     return _firestore
         .collection('OnlineOrders')
@@ -111,7 +125,7 @@ class OrdersService extends GetxService {
   /// `completedDeliveries`) in one batch so they can't drift apart if the
   /// app is killed mid-write.
   Future<void> markDelivered(String orderId, {required double earningAmount}) {
-    final uid = AuthService.to.rider.value?.uid;
+    final uid = _currentRiderUid();
     final batch = _firestore.batch();
     batch.update(_firestore.collection('OnlineOrders').doc(orderId), {
       'status': OrderStatus.delivered,

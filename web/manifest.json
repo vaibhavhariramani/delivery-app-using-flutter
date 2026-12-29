@@ -1,11 +1,11 @@
 {
-    "name": "Local Bazaar Delivery",
-    "short_name": "LB Delivery",
+    "name": "Multi-Store Delivery",
+    "short_name": "MS Delivery",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0F9D6C",
     "theme_color": "#0F9D6C",
-    "description": "Local Bazaar Delivery — rider app for accepting, picking up, and delivering local orders.",
+    "description": "Open-source rider app for accepting, picking up and delivering orders from local stores.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
