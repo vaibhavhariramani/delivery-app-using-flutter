@@ -26,7 +26,8 @@ class OrdersService extends GetxService {
   late final FirebaseFirestore _firestore = _firestoreOverride ?? FirebaseFirestore.instance;
   late final FirebaseFunctions _functions = _functionsOverride ?? FirebaseFunctions.instance;
 
-  /// Orders ready for a rider to claim — not yet assigned to anyone.
+  /// Orders ready for a rider to claim — not yet assigned to anyone. Only
+  /// riders approved in the admin panel may read these.
   /// Client-side this is a plain, unfiltered feed (capped at 50); the
   /// radius filtering shown to the rider happens in the UI layer using the
   /// rider's own last known location (see RiderService), and the
@@ -38,13 +39,18 @@ class OrdersService extends GetxService {
     return _firestore
         .collection('OnlineOrders')
         .where('status', isEqualTo: OrderStatus.readyForPickup)
-        .orderBy('dateOfOrder', descending: false)
         .limit(50)
         .snapshots()
-        .map((snap) => snap.docs
-            .map(DeliveryOrder.fromDoc)
-            .where((order) => order.riderId == null || order.riderId!.isEmpty)
-            .toList());
+        .map((snap) {
+      // Sorted here rather than in the query, which would need a composite
+      // index in every deployment.
+      final DateTime epoch = DateTime.fromMillisecondsSinceEpoch(0);
+      return snap.docs
+          .map(DeliveryOrder.fromDoc)
+          .where((order) => order.riderId == null || order.riderId!.isEmpty)
+          .toList()
+        ..sort((a, b) => (a.placedAt ?? epoch).compareTo(b.placedAt ?? epoch));
+    });
   }
 
   /// This rider's in-progress deliveries.

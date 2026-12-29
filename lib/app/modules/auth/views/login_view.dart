@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -29,11 +30,15 @@ class LoginView extends GetView<LoginController> {
                       color: AppColors.primaryOf(context),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Icon(Icons.local_shipping_rounded, color: Colors.white, size: 36),
+                    child: const Icon(Icons.local_shipping_rounded,
+                        color: Colors.white, size: 36),
                   ),
                   const SizedBox(height: 24),
-                  Text('Rider sign in', style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+                  Text('Rider sign in',
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   Text(
                     'Sign in with the delivery account your shop or platform set up for you.',
@@ -63,8 +68,8 @@ class LoginView extends GetView<LoginController> {
                             icon: Icon(controller.obscurePassword.value
                                 ? Icons.visibility_off_outlined
                                 : Icons.visibility_outlined),
-                            onPressed: () =>
-                                controller.obscurePassword.value = !controller.obscurePassword.value,
+                            onPressed: () => controller.obscurePassword.value =
+                                !controller.obscurePassword.value,
                           ),
                         ),
                       )),
@@ -75,41 +80,55 @@ class LoginView extends GetView<LoginController> {
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             controller.errorText.value!,
-                            style: const TextStyle(color: AppColors.danger, fontSize: 13),
+                            style: const TextStyle(
+                                color: AppColors.danger, fontSize: 13),
                           ),
                         )),
                   const SizedBox(height: 24),
                   Obx(() => ElevatedButton(
-                        onPressed: controller.isLoading.value ? null : controller.submit,
+                        onPressed: controller.isLoading.value
+                            ? null
+                            : controller.submit,
                         child: controller.isLoading.value
                             ? const SizedBox(
                                 width: 22,
                                 height: 22,
-                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                                child: CircularProgressIndicator(
+                                    color: Colors.white, strokeWidth: 2.5),
                               )
                             : const Text('Sign in'),
                       )),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      const Expanded(child: Divider()),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text('Or continue with',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(color: AppColors.textSecondaryOf(context))),
-                      ),
-                      const Expanded(child: Divider()),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Obx(() => OutlinedButton.icon(
-                        onPressed: controller.isLoading.value ? null : controller.submitWithGoogle,
-                        icon: Image.asset('assets/icons/google.png', width: 20, height: 20),
-                        label: const Text('Continue with Google'),
-                      )),
+                  // Hidden on iPhone: App Store guideline 4.8 requires Sign in
+                  // with Apple next to any third-party login, and riders can
+                  // use email there.
+                  if (defaultTargetPlatform != TargetPlatform.iOS) ...[
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text('Or continue with',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                      color:
+                                          AppColors.textSecondaryOf(context))),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Obx(() => OutlinedButton.icon(
+                          onPressed: controller.isLoading.value
+                              ? null
+                              : controller.submitWithGoogle,
+                          icon: Image.asset('assets/icons/google.png',
+                              width: 20, height: 20),
+                          label: const Text('Continue with Google'),
+                        )),
+                  ],
                   const SizedBox(height: 28),
                   Center(
                     child: TextButton(
@@ -119,7 +138,8 @@ class LoginView extends GetView<LoginController> {
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium
-                              ?.copyWith(color: AppColors.textSecondaryOf(context)),
+                              ?.copyWith(
+                                  color: AppColors.textSecondaryOf(context)),
                           children: [
                             const TextSpan(text: "New rider? "),
                             TextSpan(

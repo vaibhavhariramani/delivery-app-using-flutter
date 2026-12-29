@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../../../../models/delivery_order.dart';
+import '../../../../models/rider.dart';
 import '../../../../services/auth_service.dart';
 import '../../../../services/orders_service.dart';
 import '../../../../services/rider_service.dart';
@@ -18,6 +21,11 @@ class HomeController extends GetxController {
   final RxList<DeliveryOrder> availableOrders = <DeliveryOrder>[].obs;
   final RxBool isLoadingAvailable = true.obs;
   final RxnString toggleError = RxnString();
+  final RxnString availableError = RxnString();
+  StreamSubscription<List<DeliveryOrder>>? _availableSub;
+
+  /// Whether a platform admin has approved this rider yet.
+  bool get isApproved => authService.rider.value?.approved ?? false;
 
   /// shopId -> ShopLocation, populated on demand so the same shop isn't
   /// re-fetched for every order card in the available-orders feed.
@@ -27,13 +35,47 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     activeOrders.bindStream(_ordersService.myActiveOrders());
-    _ordersService.availableOrders().listen((orders) {
-      availableOrders.value = orders;
-      isLoadingAvailable.value = false;
+    ever(activeOrders, (List<DeliveryOrder> orders) {
       for (final order in orders) {
         _ensureShopCached(order.shopId);
       }
     });
+    _watchAvailable(isApproved);
+    bool approved = isApproved;
+    ever(authService.rider, (Rider? rider) {
+      final bool now = rider?.approved ?? false;
+      if (now == approved) return;
+      approved = now;
+      _watchAvailable(now);
+    });
+  }
+
+  /// Open jobs are only readable once the rider is approved.
+  void _watchAvailable(bool approved) {
+    _availableSub?.cancel();
+    availableOrders.clear();
+    availableError.value = null;
+    isLoadingAvailable.value = approved;
+    if (!approved) return;
+    _availableSub = _ordersService.availableOrders().listen((orders) {
+      availableOrders.value = orders;
+      availableError.value = null;
+      isLoadingAvailable.value = false;
+      for (final order in orders) {
+        _ensureShopCached(order.shopId);
+      }
+    }, onError: (Object _) {
+      availableError.value = 'Could not load nearby deliveries.';
+      isLoadingAvailable.value = false;
+    });
+  }
+
+  void retryAvailable() => _watchAvailable(isApproved);
+
+  @override
+  void onClose() {
+    _availableSub?.cancel();
+    super.onClose();
   }
 
   Future<void> _ensureShopCached(String shopId) async {

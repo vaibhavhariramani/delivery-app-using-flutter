@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../brand/brand_config.dart';
 import '../../../../theme/app_theme.dart';
 import '../controllers/profile_controller.dart';
 
@@ -90,6 +92,43 @@ class ProfileView extends GetView<ProfileController> {
             icon: const Icon(Icons.logout, color: AppColors.danger),
             label: const Text('Log out', style: TextStyle(color: AppColors.danger)),
             style: OutlinedButton.styleFrom(side: const BorderSide(color: AppColors.danger)),
+          ),
+          const SizedBox(height: 12),
+          if (BrandConfig.privacyPolicyUrl.isNotEmpty)
+            TextButton(
+              onPressed: () => launchUrl(Uri.parse(BrandConfig.privacyPolicyUrl),
+                  mode: LaunchMode.externalApplication),
+              child: const Text('Privacy policy'),
+            ),
+          Obx(() => TextButton(
+                onPressed: controller.isDeleting.value ? null : () => _confirmDelete(context),
+                child: Text(controller.isDeleting.value ? 'Deleting…' : 'Delete account',
+                    style: const TextStyle(color: AppColors.danger)),
+              )),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Delete account?'),
+        content: const Text(
+            'This permanently deletes your profile, location, vehicle and earnings totals, and '
+            'your sign-in. Your name and phone stay on orders you already delivered, for the '
+            'shop\'s records. This cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () async {
+              Get.back();
+              final String? message = await controller.deleteAccount();
+              Get.snackbar(message == null ? 'Account deleted' : 'Delete account',
+                  message ?? 'Your account has been deleted.',
+                  snackPosition: SnackPosition.BOTTOM);
+            },
+            child: const Text('Delete', style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),

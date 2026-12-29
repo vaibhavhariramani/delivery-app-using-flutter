@@ -64,6 +64,7 @@ class Brand {
   final String primaryColor;
   final String primaryColorDark;
   final String accentColor;
+  final String privacyPolicyUrl;
   final String? icon;
 
   Brand._(Map<String, dynamic> j)
@@ -76,6 +77,7 @@ class Brand {
         primaryColor = _color(j, 'primaryColor'),
         primaryColorDark = _color(j, 'primaryColorDark'),
         accentColor = _color(j, 'accentColor'),
+        privacyPolicyUrl = (j['privacyPolicyUrl'] as String?) ?? '',
         icon = j['icon'] as String?;
 
   static Brand load(String dir) {
@@ -210,6 +212,9 @@ class BrandConfig {
 
   /// Who runs the service; used in the rider terms.
   static const String operatorName = ${_dartString(b.operatorName)};
+
+  /// Shown as a link in the app when set. Both app stores require one.
+  static const String privacyPolicyUrl = ${_dartString(b.privacyPolicyUrl)};
 
   static const Color primary = ${color(b.primaryColor)};
   static const Color primaryDark = ${color(b.primaryColorDark)};

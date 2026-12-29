@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../brand/brand_config.dart';
 import '../../../../theme/app_theme.dart';
 import '../controllers/signup_controller.dart';
 
@@ -90,6 +92,12 @@ class SignupView extends GetView<SignupController> {
                               )
                             : const Text('Continue'),
                       )),
+                  if (BrandConfig.privacyPolicyUrl.isNotEmpty)
+                    TextButton(
+                      onPressed: () => launchUrl(Uri.parse(BrandConfig.privacyPolicyUrl),
+                          mode: LaunchMode.externalApplication),
+                      child: const Text('Privacy policy'),
+                    ),
                   const SizedBox(height: 20),
                 ],
               ),

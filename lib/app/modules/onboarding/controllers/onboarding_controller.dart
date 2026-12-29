@@ -19,8 +19,7 @@ class NearbyShopOption {
 
 /// Rider application / onboarding: collects everything
 /// `AuthService.completeOnboarding` needs, one focused question per step -
-/// see `docs/architecture` for why this write is allowed by
-/// `firestore.rules` even though nothing here is staff-reviewed.
+/// the account then waits for a platform admin to approve it.
 class OnboardingController extends GetxController {
   final AuthService _auth = AuthService.to;
 

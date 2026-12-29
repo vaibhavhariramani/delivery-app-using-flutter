@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -13,13 +15,9 @@ import '../models/rider.dart';
 /// now goes through an in-app onboarding flow (phone, location, working
 /// hours, delivery preference, terms agreement) that ends by writing its
 /// own `Users/{uid}` doc with `userType: 'RIDER'` - see
-/// `completeOnboarding`. `firestore.rules` already allowed a signed-in user
-/// to write their own Users doc (`isOwner(userId) || isStaff()`, no field-
-/// level restriction on `userType`), so this isn't a rules change, just the
-/// first legitimate use of a write that was already possible - worth
-/// knowing, since it means self-onboarding has no identity verification or
-/// staff review step, unlike a real gig-delivery platform's KYC/background
-/// check. Whichever provider proves identity (Google or email/password),
+/// `completeOnboarding`. A platform admin then approves the rider in the
+/// admin panel (`riderApproved`), which the rider can't set themselves;
+/// until then they see no open jobs. Whichever provider proves identity (Google or email/password),
 /// `_loadRiderProfile` is still the one place that decides what a signed-in
 /// Firebase user actually is:
 ///   - no `Users/{uid}` doc at all -> brand new account, [needsOnboarding]
@@ -64,6 +62,22 @@ String signUpErrorMessage(String code) {
   }
 }
 
+/// Firebase only deletes a sign-in used within the last few minutes. Kept a
+/// little under its 5-minute limit so the check can't pass and then expire.
+bool signedInRecently(DateTime? lastSignIn, {DateTime? now}) {
+  if (lastSignIn == null) return false;
+  return (now ?? DateTime.now()).difference(lastSignIn) < const Duration(minutes: 4);
+}
+
+/// Everything stored about a rider. `Riders/{uid}` can only be written while
+/// the profile still says they are one, so it is cleared together with it.
+Future<void> deleteRiderData(FirebaseFirestore firestore, String uid) {
+  final WriteBatch batch = firestore.batch();
+  batch.delete(firestore.collection('Riders').doc(uid));
+  batch.delete(firestore.collection('Users').doc(uid));
+  return batch.commit();
+}
+
 class AuthService extends GetxService {
   static AuthService get to => Get.find<AuthService>();
 
@@ -88,6 +102,8 @@ class AuthService extends GetxService {
   /// condition on a slow one.
   final RxBool isReady = false.obs;
 
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _profileSub;
+
   bool get isLoggedIn => firebaseUser.value != null && rider.value != null;
 
   @override
@@ -99,12 +115,19 @@ class AuthService extends GetxService {
 
   Future<void> _onAuthChanged(User? user) async {
     if (user == null) {
+      _profileSub?.cancel();
       rider.value = null;
       needsOnboarding.value = false;
       isReady.value = true;
       return;
     }
-    await _loadRiderProfile(user.uid);
+    try {
+      await _loadRiderProfile(user.uid);
+    } catch (e) {
+      // Offline with nothing cached: fall through to the sign-in screen
+      // rather than leaving the splash screen up for good.
+      Get.log('Could not load the rider profile: $e');
+    }
     isReady.value = true;
   }
 
@@ -126,6 +149,19 @@ class AuthService extends GetxService {
     }
     needsOnboarding.value = false;
     rider.value = Rider.fromMap(uid, data);
+    _watchProfile(uid);
+  }
+
+  /// Keeps [rider] current, so an approval in the admin panel shows up
+  /// without signing in again.
+  void _watchProfile(String uid) {
+    _profileSub?.cancel();
+    _profileSub = _firestore.collection('Users').doc(uid).snapshots().listen((snap) {
+      final data = snap.data();
+      if (data != null && data['userType'] == 'RIDER' && _auth.currentUser?.uid == uid) {
+        rider.value = Rider.fromMap(uid, data);
+      }
+    }, onError: (_) {});
   }
 
   /// Returns null on success (including "needs onboarding" - check
@@ -297,6 +333,34 @@ class AuthService extends GetxService {
   }
 
   Future<void> logout() async {
+    _profileSub?.cancel();
+    if (!kIsWeb) {
+      try {
+        // Otherwise the next Google sign-in silently reuses this account.
+        await _ensureGoogleSignInInitialized();
+        await _googleSignIn.signOut();
+      } catch (_) {}
+    }
     await _auth.signOut();
+  }
+
+  /// Deletes the signed-in rider's account: their profile, their rider data
+  /// (location, vehicle, earnings totals), then the sign-in itself.
+  ///
+  /// Returns false, without deleting anything, when the last sign-in is too
+  /// old for Firebase to allow it; the rider then signs in again and retries.
+  Future<bool> deleteAccount() async {
+    final User? user = _auth.currentUser;
+    if (user == null || !signedInRecently(user.metadata.lastSignInTime)) return false;
+    _profileSub?.cancel();
+    await deleteRiderData(_firestore, user.uid);
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      // The data is already gone; signing out still leaves nothing stored.
+      Get.log('Auth user delete failed: ${e.code}');
+    }
+    await logout();
+    return true;
   }
 }
