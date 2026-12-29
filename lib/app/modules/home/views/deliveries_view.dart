@@ -14,7 +14,7 @@ class DeliveriesView extends GetView<HomeController> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: RefreshIndicator(
-        onRefresh: () async {},
+        onRefresh: () async => controller.retryAvailable(),
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _OnlineToggleHeader()),
@@ -30,6 +30,7 @@ class DeliveriesView extends GetView<HomeController> {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: OrderCard(
                                 order: order,
+                                shopName: controller.shopCache[order.shopId]?.name,
                                 distanceKm: controller.distanceToShopKm(order.shopId),
                                 onTap: () => Get.toNamed(Routes.orderDetail, arguments: order.id),
                                 trailing: Icon(Icons.chevron_right,
@@ -43,6 +44,16 @@ class DeliveriesView extends GetView<HomeController> {
             }),
             Obx(() {
               final riderStatus = controller.riderService.status.value;
+              if (!controller.isApproved) {
+                return const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _Message(
+                    icon: Icons.verified_user_outlined,
+                    title: 'Your application is being reviewed',
+                    body: 'Nearby deliveries appear here as soon as your account is approved.',
+                  ),
+                );
+              }
               if (!riderStatus.isOnline) {
                 return SliverFillRemaining(
                   hasScrollBody: false,
@@ -54,6 +65,16 @@ class DeliveriesView extends GetView<HomeController> {
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(child: CircularProgressIndicator()),
+                  ),
+                );
+              }
+              if (controller.availableError.value != null) {
+                return SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _Message(
+                    icon: Icons.cloud_off_outlined,
+                    title: controller.availableError.value!,
+                    body: 'Check your connection, then pull down to try again.',
                   ),
                 );
               }
@@ -176,6 +197,37 @@ class _Section extends StatelessWidget {
           const SizedBox(height: 10),
           child,
         ],
+      ),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  const _Message({required this.icon, required this.title, required this.body});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 48, color: AppColors.textSecondaryOf(context)),
+            const SizedBox(height: 12),
+            Text(title,
+                style: const TextStyle(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+            const SizedBox(height: 4),
+            Text(
+              body,
+              style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }

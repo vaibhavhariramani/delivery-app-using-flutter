@@ -12,6 +12,9 @@ class BrandConfig {
   /// Who runs the service; used in the rider terms.
   static const String operatorName = 'the service operator';
 
+  /// Shown as a link in the app when set. Both app stores require one.
+  static const String privacyPolicyUrl = '';
+
   static const Color primary = Color(0xFF0F9D6C);
   static const Color primaryDark = Color(0xFF34C98E);
   static const Color accent = Color(0xFFF5A623);

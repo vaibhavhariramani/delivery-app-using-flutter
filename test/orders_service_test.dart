@@ -3,6 +3,8 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_bazaar_delivery/constants/order_status.dart';
 import 'package:local_bazaar_delivery/models/delivery_order.dart';
+import 'package:local_bazaar_delivery/models/rider.dart';
+import 'package:local_bazaar_delivery/services/auth_service.dart';
 import 'package:local_bazaar_delivery/services/orders_service.dart';
 import 'package:local_bazaar_delivery/utils/distance.dart';
 
@@ -114,6 +116,30 @@ void main() {
 
     final List<DeliveryOrder> history = await service.myHistory().first;
     expect(history.map((DeliveryOrder o) => o.id).toSet(), <String>{'o1', 'o2'});
+  });
+
+  test('a rider is unapproved unless the admin panel says so', () {
+    expect(Rider.fromMap('r', <String, dynamic>{'userType': 'RIDER'}).approved, isFalse);
+    expect(Rider.fromMap('r', <String, dynamic>{'riderApproved': true}).approved, isTrue);
+  });
+
+  test('deleting an account removes only that rider\'s data', () async {
+    for (final String uid in <String>['rider-1', 'rider-2']) {
+      await db.collection('Users').doc(uid).set(<String, dynamic>{'userType': 'RIDER'});
+      await db.collection('Riders').doc(uid).set(<String, dynamic>{'isOnline': true});
+    }
+    await deleteRiderData(db, 'rider-1');
+    for (final String collection in <String>['Users', 'Riders']) {
+      expect((await db.collection(collection).doc('rider-1').get()).exists, isFalse);
+      expect((await db.collection(collection).doc('rider-2').get()).exists, isTrue);
+    }
+  });
+
+  test('account deletion needs a recent sign-in', () {
+    final DateTime now = DateTime(2026, 1, 1, 12);
+    expect(signedInRecently(now.subtract(const Duration(minutes: 1)), now: now), isTrue);
+    expect(signedInRecently(now.subtract(const Duration(minutes: 10)), now: now), isFalse);
+    expect(signedInRecently(null), isFalse);
   });
 
   test('haversineKm gives sane distances', () {

@@ -45,6 +45,9 @@ any time, and running it with no `--brand` restores the default brand.
 }
 ```
 
+`privacyPolicyUrl` is optional too: when set, the app links to it from sign-up
+and Profile. Google Play and the App Store both require one.
+
 `icon` is optional (a square PNG, 1024x1024, next to `brand.json`), and so
 are `shortName`, `description` and `operatorName`. Store IDs are permanent
 once you upload a build to Google Play or the App Store, so choose them

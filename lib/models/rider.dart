@@ -12,12 +12,17 @@ class Rider {
   final String email;
   final String? photoUrl;
 
+  /// Set by a platform admin in the admin panel. Until then the rider can
+  /// sign in, but sees no open jobs.
+  final bool approved;
+
   const Rider({
     required this.uid,
     required this.fullName,
     required this.phone,
     required this.email,
     this.photoUrl,
+    this.approved = false,
   });
 
   factory Rider.fromMap(String uid, Map<String, dynamic> data) {
@@ -27,6 +32,7 @@ class Rider {
       phone: (data['phone'] ?? '').toString(),
       email: (data['email'] ?? '').toString(),
       photoUrl: data['photoUrl']?.toString(),
+      approved: data['riderApproved'] == true,
     );
   }
 }

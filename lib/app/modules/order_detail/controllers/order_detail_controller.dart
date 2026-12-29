@@ -43,19 +43,34 @@ class OrderDetailController extends GetxController {
   }
 
   Future<void> confirmPickup() async {
-    isBusy.value = true;
-    await _ordersService.markPickedUp(orderId);
-    await _ordersService.markOutForDelivery(orderId);
-    isBusy.value = false;
+    await _run(() async {
+      await _ordersService.markPickedUp(orderId);
+      await _ordersService.markOutForDelivery(orderId);
+    });
   }
 
   Future<void> confirmDelivered() async {
     final current = order.value;
     if (current == null) return;
+    final bool saved = await _run(
+        () => _ordersService.markDelivered(orderId, earningAmount: current.deliveryCharges));
+    if (saved) Get.back();
+  }
+
+  /// Runs a status update, showing an error rather than leaving the button
+  /// spinning when it fails.
+  Future<bool> _run(Future<void> Function() update) async {
     isBusy.value = true;
-    await _ordersService.markDelivered(orderId, earningAmount: current.deliveryCharges);
-    isBusy.value = false;
-    Get.back();
+    actionError.value = null;
+    try {
+      await update();
+      return true;
+    } catch (_) {
+      actionError.value = 'Could not update this delivery. Please try again.';
+      return false;
+    } finally {
+      isBusy.value = false;
+    }
   }
 
   Future<void> navigateToShop() async {

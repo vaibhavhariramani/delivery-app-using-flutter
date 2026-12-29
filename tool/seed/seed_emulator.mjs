@@ -47,6 +47,7 @@ async function upsertRider() {
     fullname: RIDER.name,
     email: RIDER.email,
     phone: RIDER.phone,
+    riderApproved: true,
   });
   return user.uid;
 }

@@ -44,15 +44,21 @@ class RiderService extends GetxService {
   @override
   void onInit() {
     super.onInit();
+    String? watchedUid;
     ever(_auth.rider, (Rider? rider) {
+      // The profile also updates in place (an approval, a new phone number);
+      // only a different account needs new listeners.
+      if (rider != null && rider.uid == watchedUid) return;
+      watchedUid = rider?.uid;
       _riderDocSub?.cancel();
       if (rider == null) {
+        stopTracking();
         status.value = const RiderStatus(isOnline: false);
         return;
       }
       _riderDocSub = _riderDoc(rider.uid).snapshots().listen((snap) {
         status.value = RiderStatus.fromMap(snap.data());
-      });
+      }, onError: (_) {});
       registerFcmToken();
     });
   }
@@ -96,12 +102,17 @@ class RiderService extends GetxService {
     }
   }
 
-  Future<void> goOffline() async {
-    final rider = _auth.rider.value;
+  /// Stops reading the rider's location.
+  void stopTracking() {
     _positionSub?.cancel();
     _positionSub = null;
     _maxIntervalTimer?.cancel();
     _maxIntervalTimer = null;
+  }
+
+  Future<void> goOffline() async {
+    final rider = _auth.rider.value;
+    stopTracking();
     if (rider == null) return;
     await _riderDoc(rider.uid).set({'isOnline': false}, SetOptions(merge: true));
   }

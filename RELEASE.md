@@ -63,5 +63,5 @@ them means asking Google for an upload-key reset.
 - Privacy policy URL (required by both stores; the app collects name, phone,
   address and location)
 - Play Data safety form and App Store privacy labels
-- Account deletion: both stores require an in-app way to delete the account
+- Account deletion: in the app under Profile > Delete account; both stores also want a web page
 - Screenshots, short and full description, app icon 512x512, feature graphic
