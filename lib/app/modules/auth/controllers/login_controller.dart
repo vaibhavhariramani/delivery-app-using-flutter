@@ -45,6 +45,18 @@ class LoginController extends GetxController {
     _routeAfterAuth();
   }
 
+  Future<void> submitWithApple() async {
+    isLoading.value = true;
+    errorText.value = null;
+    final error = await _auth.loginWithApple();
+    isLoading.value = false;
+    if (error != null) {
+      errorText.value = error;
+      return;
+    }
+    _routeAfterAuth();
+  }
+
   void _routeAfterAuth() {
     if (_auth.isLoggedIn) {
       Get.offAllNamed(Routes.home);
