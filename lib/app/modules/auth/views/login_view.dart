@@ -134,8 +134,9 @@ class LoginView extends GetView<LoginController> {
                                 ? null
                                 : controller.submitWithApple,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.black,
-                              foregroundColor: Colors.white,
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.black,
+                              side: const BorderSide(color: Colors.black),
                             ),
                             icon: const Icon(Icons.apple, size: 22),
                             label: const Text('Sign in with Apple'),
