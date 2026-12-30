@@ -270,6 +270,41 @@ class AuthService extends GetxService {
     }
   }
 
+  static AppleAuthProvider get _apple => AppleAuthProvider()
+    ..addScope('email')
+    ..addScope('name');
+
+  bool get _usesApple =>
+      _auth.currentUser?.providerData.any((p) => p.providerId == 'apple.com') ?? false;
+
+  /// Sign in with Apple, on iPhone. Like any other new account, a new Apple
+  /// account goes through onboarding and then waits for a platform admin to
+  /// approve the rider. Returns null on success (including "needs
+  /// onboarding") or when the rider cancels, else a user-facing message.
+  Future<String?> loginWithApple() async {
+    isLoading.value = true;
+    try {
+      final UserCredential credential;
+      try {
+        credential = await _auth.signInWithProvider(_apple);
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'canceled' || e.code == 'web-context-canceled') return null;
+        return _messageForAuthError(e);
+      }
+      final uid = credential.user?.uid;
+      if (uid == null) return 'Sign in failed. Please try again.';
+      await _loadRiderProfile(uid);
+      if (rider.value == null && !needsOnboarding.value) {
+        return 'This Apple ID is not registered as a delivery rider.';
+      }
+      return null;
+    } catch (_) {
+      return 'Something went wrong. Please try again.';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   String _messageForAuthError(FirebaseAuthException e) {
     switch (e.code) {
       case 'account-exists-with-different-credential':
@@ -351,7 +386,21 @@ class AuthService extends GetxService {
   /// old for Firebase to allow it; the rider then signs in again and retries.
   Future<bool> deleteAccount() async {
     final User? user = _auth.currentUser;
-    if (user == null || !signedInRecently(user.metadata.lastSignInTime)) return false;
+    if (user == null) return false;
+    if (_usesApple && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      // Apple asks the rider to confirm, which also counts as a fresh
+      // sign-in, and its access is revoked as Apple requires.
+      try {
+        final result = await user.reauthenticateWithProvider(_apple);
+        final code = result.additionalUserInfo?.authorizationCode;
+        if (code != null) await _auth.revokeTokenWithAuthorizationCode(code);
+      } on FirebaseAuthException catch (e) {
+        Get.log('Apple re-authentication failed: ${e.code}');
+        return false;
+      }
+    } else if (!signedInRecently(user.metadata.lastSignInTime)) {
+      return false;
+    }
     _profileSub?.cancel();
     await deleteRiderData(_firestore, user.uid);
     try {

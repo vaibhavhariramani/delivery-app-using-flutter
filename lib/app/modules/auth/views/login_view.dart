@@ -98,9 +98,22 @@ class LoginView extends GetView<LoginController> {
                               )
                             : const Text('Sign in'),
                       )),
-                  // Hidden on iPhone: App Store guideline 4.8 requires Sign in
-                  // with Apple next to any third-party login, and riders can
-                  // use email there.
+                  // On iPhone riders get Sign in with Apple; Google stays on
+                  // Android.
+                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                    const SizedBox(height: 16),
+                    Obx(() => ElevatedButton.icon(
+                          onPressed: controller.isLoading.value
+                              ? null
+                              : controller.submitWithApple,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.black,
+                            foregroundColor: Colors.white,
+                          ),
+                          icon: const Icon(Icons.apple, size: 22),
+                          label: const Text('Sign in with Apple'),
+                        )),
+                  ],
                   if (defaultTargetPlatform != TargetPlatform.iOS) ...[
                     const SizedBox(height: 20),
                     Row(
