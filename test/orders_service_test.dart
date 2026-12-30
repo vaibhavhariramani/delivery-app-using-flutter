@@ -1,11 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:local_bazaar_delivery/app/modules/home/controllers/home_controller.dart';
+import 'package:local_bazaar_delivery/app/modules/shops/shop_widgets.dart';
 import 'package:local_bazaar_delivery/constants/order_status.dart';
 import 'package:local_bazaar_delivery/models/delivery_order.dart';
 import 'package:local_bazaar_delivery/models/rider.dart';
 import 'package:local_bazaar_delivery/services/auth_service.dart';
 import 'package:local_bazaar_delivery/services/orders_service.dart';
+import 'package:local_bazaar_delivery/services/shops_service.dart';
 import 'package:local_bazaar_delivery/utils/distance.dart';
 
 Map<String, dynamic> order(String status, {String? riderId, int placedAtMs = 1000}) => <String, dynamic>{
@@ -123,13 +127,70 @@ void main() {
     expect(Rider.fromMap('r', <String, dynamic>{'riderApproved': true}).approved, isTrue);
   });
 
+  test('suspended means approval was switched off, not never given', () {
+    expect(Rider.fromMap('r', <String, dynamic>{}).suspended, isFalse);
+    expect(Rider.fromMap('r', <String, dynamic>{'riderApproved': true}).suspended, isFalse);
+    expect(Rider.fromMap('r', <String, dynamic>{'riderApproved': false}).suspended, isTrue);
+  });
+
+  test('a shop feed has only that shop, and merged feeds list an order once', () async {
+    final CollectionReference<Map<String, dynamic>> orders = db.collection('OnlineOrders');
+    await orders.doc('mine').set(order(OrderStatus.readyForPickup, placedAtMs: 2000));
+    await orders.doc('other').set(<String, dynamic>{
+      ...order(OrderStatus.readyForPickup, placedAtMs: 1000),
+      'shopId': 's2',
+    });
+    final List<DeliveryOrder> shop = await service.availableOrders(shopId: 's1').first;
+    expect(shop.map((DeliveryOrder o) => o.id), <String>['mine']);
+    final List<DeliveryOrder> all = await service.availableOrders().first;
+    expect(mergeOrders(<List<DeliveryOrder>>[shop, all]).map((DeliveryOrder o) => o.id),
+        <String>['other', 'mine']);
+  });
+
+  test('a rider sees their own shops and open invitations', () async {
+    await db.collection('ShopRiders').doc('s1_rider-1').set(
+        <String, dynamic>{'shopId': 's1', 'shopName': 'Fresh Mart', 'riderId': 'rider-1'});
+    await db.collection('ShopRiders').doc('s1_rider-2').set(
+        <String, dynamic>{'shopId': 's1', 'shopName': 'Fresh Mart', 'riderId': 'rider-2'});
+    final shops = await riderShops(db, 'rider-1').first;
+    expect(shops.single.id, 's1_rider-1');
+    expect(shops.single.shopName, 'Fresh Mart');
+
+    Future<void> invite(String id, String email, String status, Duration left) =>
+        db.collection('RiderInvites').doc(id).set(<String, dynamic>{
+          'email': email,
+          'status': status,
+          'shopName': id,
+          'expiresAt': Timestamp.fromDate(DateTime.now().add(left)),
+        });
+    await invite('open', 'a@example.com', 'pending', const Duration(days: 1));
+    await invite('old', 'a@example.com', 'pending', const Duration(days: -1));
+    await invite('no', 'a@example.com', 'declined', const Duration(days: 1));
+    await invite('else', 'b@example.com', 'pending', const Duration(days: 1));
+    expect((await pendingInvites(db, 'a@example.com').first).map((i) => i.id), <String>['open']);
+  });
+
+  testWidgets('a wrong code keeps the dialog open with the reason', (WidgetTester tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: JoinShopDialog(onJoin: (String code) async => 'Not valid: $code')),
+    ));
+    await tester.tap(find.text('Join'));
+    await tester.pump();
+    expect(find.text('Enter the code from the shop.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'ABCD');
+    await tester.tap(find.text('Join'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not valid: ABCD'), findsOneWidget);
+  });
+
   test('deleting an account removes only that rider\'s data', () async {
     for (final String uid in <String>['rider-1', 'rider-2']) {
       await db.collection('Users').doc(uid).set(<String, dynamic>{'userType': 'RIDER'});
       await db.collection('Riders').doc(uid).set(<String, dynamic>{'isOnline': true});
+      await db.collection('ShopRiders').doc(uid).set(<String, dynamic>{'riderId': uid});
     }
     await deleteRiderData(db, 'rider-1');
-    for (final String collection in <String>['Users', 'Riders']) {
+    for (final String collection in <String>['Users', 'Riders', 'ShopRiders']) {
       expect((await db.collection(collection).doc('rider-1').get()).exists, isFalse);
       expect((await db.collection(collection).doc('rider-2').get()).exists, isTrue);
     }

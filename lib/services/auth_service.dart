@@ -17,7 +17,8 @@ import '../models/rider.dart';
 /// own `Users/{uid}` doc with `userType: 'RIDER'` - see
 /// `completeOnboarding`. A platform admin then approves the rider in the
 /// admin panel (`riderApproved`), which the rider can't set themselves;
-/// until then they see no open jobs. Whichever provider proves identity (Google or email/password),
+/// until then they see no open jobs, except those of shops whose invitation
+/// they accepted (see ShopsService). Whichever provider proves identity (Google or email/password),
 /// `_loadRiderProfile` is still the one place that decides what a signed-in
 /// Firebase user actually is:
 ///   - no `Users/{uid}` doc at all -> brand new account, [needsOnboarding]
@@ -71,8 +72,13 @@ bool signedInRecently(DateTime? lastSignIn, {DateTime? now}) {
 
 /// Everything stored about a rider. `Riders/{uid}` can only be written while
 /// the profile still says they are one, so it is cleared together with it.
-Future<void> deleteRiderData(FirebaseFirestore firestore, String uid) {
+Future<void> deleteRiderData(FirebaseFirestore firestore, String uid) async {
+  final shops =
+      await firestore.collection('ShopRiders').where('riderId', isEqualTo: uid).get();
   final WriteBatch batch = firestore.batch();
+  for (final shop in shops.docs) {
+    batch.delete(shop.reference);
+  }
   batch.delete(firestore.collection('Riders').doc(uid));
   batch.delete(firestore.collection('Users').doc(uid));
   return batch.commit();

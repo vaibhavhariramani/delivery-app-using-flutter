@@ -13,8 +13,12 @@ class Rider {
   final String? photoUrl;
 
   /// Set by a platform admin in the admin panel. Until then the rider can
-  /// sign in, but sees no open jobs.
+  /// sign in, but sees open jobs only from shops they ride for.
   final bool approved;
+
+  /// A platform admin switched the approval off, as opposed to never having
+  /// given it. That stops work for shops too.
+  final bool suspended;
 
   const Rider({
     required this.uid,
@@ -23,6 +27,7 @@ class Rider {
     required this.email,
     this.photoUrl,
     this.approved = false,
+    this.suspended = false,
   });
 
   factory Rider.fromMap(String uid, Map<String, dynamic> data) {
@@ -33,6 +38,7 @@ class Rider {
       email: (data['email'] ?? '').toString(),
       photoUrl: data['photoUrl']?.toString(),
       approved: data['riderApproved'] == true,
+      suspended: data['riderApproved'] == false,
     );
   }
 }
