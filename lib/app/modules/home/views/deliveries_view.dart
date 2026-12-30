@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../models/delivery_order.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../routes/app_routes.dart';
+import '../../shops/shop_widgets.dart';
 import '../controllers/home_controller.dart';
 import 'widgets/order_card.dart';
 
@@ -18,6 +19,7 @@ class DeliveriesView extends GetView<HomeController> {
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _OnlineToggleHeader()),
+            const SliverToBoxAdapter(child: ShopInvitesList()),
             Obx(() {
               final active = controller.activeOrders;
               if (active.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
@@ -44,14 +46,31 @@ class DeliveriesView extends GetView<HomeController> {
             }),
             Obx(() {
               final riderStatus = controller.riderService.status.value;
-              if (!controller.isApproved) {
+              if (controller.isSuspended) {
                 return const SliverFillRemaining(
                   hasScrollBody: false,
                   child: _Message(
-                    icon: Icons.verified_user_outlined,
-                    title: 'Your application is being reviewed',
-                    body: 'Nearby deliveries appear here as soon as your account is approved.',
+                    icon: Icons.block,
+                    title: 'Your rider account is suspended',
+                    body: 'You can finish deliveries you already have.',
                   ),
+                );
+              }
+              if (!controller.canWork) {
+                return SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: controller.isLoadingShops
+                      ? const Center(child: CircularProgressIndicator())
+                      : _Message(
+                          icon: Icons.verified_user_outlined,
+                          title: 'Your application is being reviewed',
+                          body: 'Nearby deliveries appear here as soon as your account is '
+                              'approved. Did a shop invite you? Enter its code to start now.',
+                          action: OutlinedButton(
+                            onPressed: () => showJoinShop(context),
+                            child: const Text('Enter a code'),
+                          ),
+                        ),
                 );
               }
               if (!riderStatus.isOnline) {
@@ -87,7 +106,7 @@ class DeliveriesView extends GetView<HomeController> {
               }
               return SliverToBoxAdapter(
                 child: _Section(
-                  title: 'Available nearby',
+                  title: controller.isApproved ? 'Available nearby' : 'Orders from your shops',
                   child: Column(
                     children: available.map((DeliveryOrder order) {
                       final shop = controller.shopCache[order.shopId];
@@ -206,7 +225,8 @@ class _Message extends StatelessWidget {
   final IconData icon;
   final String title;
   final String body;
-  const _Message({required this.icon, required this.title, required this.body});
+  final Widget? action;
+  const _Message({required this.icon, required this.title, required this.body, this.action});
 
   @override
   Widget build(BuildContext context) {
@@ -226,6 +246,7 @@ class _Message extends StatelessWidget {
               style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13),
               textAlign: TextAlign.center,
             ),
+            if (action != null) ...[const SizedBox(height: 16), action!],
           ],
         ),
       ),

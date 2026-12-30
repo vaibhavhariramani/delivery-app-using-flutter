@@ -27,7 +27,7 @@ class OrdersService extends GetxService {
   late final FirebaseFunctions _functions = _functionsOverride ?? FirebaseFunctions.instance;
 
   /// Orders ready for a rider to claim — not yet assigned to anyone. Only
-  /// riders approved in the admin panel may read these.
+  /// riders approved in the admin panel may read all of these.
   /// Client-side this is a plain, unfiltered feed (capped at 50); the
   /// radius filtering shown to the rider happens in the UI layer using the
   /// rider's own last known location (see RiderService), and the
@@ -35,10 +35,15 @@ class OrdersService extends GetxService {
   /// tap Accept (see docs/architecture/DELIVERY_RADIUS.md) — the two are
   /// deliberately not the same check, since this feed is just a
   /// convenience list, not a security boundary.
-  Stream<List<DeliveryOrder>> availableOrders() {
-    return _firestore
+  ///
+  /// With a [shopId], only that shop's orders, which its own riders may read
+  /// without that approval.
+  Stream<List<DeliveryOrder>> availableOrders({String? shopId}) {
+    Query<Map<String, dynamic>> query = _firestore
         .collection('OnlineOrders')
-        .where('status', isEqualTo: OrderStatus.readyForPickup)
+        .where('status', isEqualTo: OrderStatus.readyForPickup);
+    if (shopId != null) query = query.where('shopId', isEqualTo: shopId);
+    return query
         .limit(50)
         .snapshots()
         .map((snap) {

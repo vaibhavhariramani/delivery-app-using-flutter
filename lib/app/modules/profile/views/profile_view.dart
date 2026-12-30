@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../brand/brand_config.dart';
 import '../../../../theme/app_theme.dart';
+import '../../shops/shop_widgets.dart';
 import '../controllers/profile_controller.dart';
 
 class ProfileView extends GetView<ProfileController> {
@@ -86,6 +87,8 @@ class ProfileView extends GetView<ProfileController> {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          const MyShopsCard(),
           const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: () => _confirmLogout(context),

@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
 - Docker image with the web app and seeded emulators, published to GHCR.
 - CI, release-on-tag, GitHub Pages and container workflows; Dependabot.
 - Code of conduct, security policy and this changelog.
+- Riders can join a shop with the code it gives them, or accept an invitation
+  sent to their confirmed email address. They then see that shop's orders
+  without waiting for platform approval. Profile lists their shops. Needs the
+  `respondToShopInvite` function and rules from the admin panel repository.
 
 ### Changed
 - `google_fonts` upgraded to 6.3, so the app builds with Flutter 3.50.
