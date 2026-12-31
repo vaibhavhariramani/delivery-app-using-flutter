@@ -36,7 +36,7 @@ dependencies:
   cloud_firestore:
   cloud_functions:
   firebase_messaging:
-  cached_network_image:
+  cached_network_image: 4.1.2
   path_provider: 2.1.6
   intl:
   google_fonts: ^6.3.2
